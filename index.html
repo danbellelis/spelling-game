@@ -162,6 +162,22 @@
   .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; }
   .player.cur { border-color: var(--primary); background: var(--soft); }
 
+  /* ---------- word lists ---------- */
+  .lcard h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .lcard .score { font-size: 16px; font-weight: 800; color: var(--gold); }
+  .lchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+  .lchip { background: var(--soft); border: 2px solid var(--line); border-radius: 12px; padding: 3px 10px; font-size: 18px; font-weight: 800; color: var(--ink); }
+  button.lchip { cursor: pointer; }
+  button.lchip.on { background: var(--primary); border-color: var(--primary-d); color: #fff; }
+  .lchip .rm { color: var(--bad); margin-inline-start: 6px; font-weight: 900; }
+  .lbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lbtns .soft-btn { flex: 1 1 120px; min-width: 0; padding: 10px; font-size: 16px; }
+  .lbtns .main-btn { flex: 1 1 100%; }
+  .area { font: inherit; font-size: 20px; width: 100%; min-height: 90px; padding: 10px 12px; border-radius: 14px; border: 3px solid var(--line); background: #fff; color: var(--ink); user-select: text; -webkit-user-select: text; resize: vertical; }
+  .bank-grades { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .test-row { display: flex; justify-content: center; align-items: baseline; gap: 10px; font-size: 22px; font-weight: 900; flex-wrap: wrap; }
+  .big-score { font-size: 64px; font-weight: 900; color: var(--primary-d); line-height: 1; margin: 10px 0; }
+
   /* ---------- album ---------- */
   .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
   .stk-slot { aspect-ratio: 1; background: var(--card); border: 3px solid var(--line); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 42px; }
@@ -290,6 +306,47 @@
     <div class="result" id="result"></div>
   </section>
 
+  <!-- ========== WORD LISTS ========== -->
+  <section class="screen" id="scr-lists" hidden>
+    <div class="gbar">
+      <button class="icon-btn" data-home aria-label="חזרה">→</button>
+      <div class="gtitle">📋 רשימות למבחן</div>
+      <span style="width:48px"></span>
+    </div>
+    <div id="lists"></div>
+    <button class="main-btn alt" data-act="newlist" style="display:block;margin:6px auto 0">➕ רשימה חדשה</button>
+  </section>
+
+  <!-- ========== LIST EDITOR ========== -->
+  <section class="screen" id="scr-edit" hidden>
+    <div class="gbar">
+      <button class="icon-btn" data-act="lists" aria-label="חזרה">→</button>
+      <div class="gtitle" id="e-title">רשימה חדשה</div>
+      <span style="width:48px"></span>
+    </div>
+    <div class="panel">
+      <h3>שם הרשימה</h3>
+      <input id="e-name" class="name-in" type="text" maxlength="30" autocomplete="off" style="width:100%;font-size:22px">
+    </div>
+    <div class="panel">
+      <h3>המילים ברשימה (<span id="e-count">0</span>)</h3>
+      <div class="lchips" id="e-words"></div>
+      <div class="muted" style="font-size:15px;margin-bottom:6px">הקלידו מילים, למשל את רשימת ההכתבה מבית הספר. אפשר להפריד ברווח, בפסיק או בשורה חדשה.</div>
+      <textarea id="e-type" class="area" dir="rtl" placeholder="טיול, שולחן, תקווה"></textarea>
+      <div class="actions" style="margin-top:10px"><button class="main-btn sm alt" data-act="addtyped">הוספה לרשימה</button></div>
+      <div class="msg" id="e-msg" style="min-height:0;padding:4px"></div>
+    </div>
+    <div class="panel">
+      <h3>או בחרו מילים מהמאגר</h3>
+      <div class="bank-grades" id="e-grades"></div>
+      <div class="lchips" id="e-bank"></div>
+    </div>
+    <div class="actions">
+      <button class="main-btn" data-act="savelist">💾 שמירה</button>
+      <button class="danger" data-act="dellist" id="e-del">מחיקת הרשימה</button>
+    </div>
+  </section>
+
   <!-- ========== ALBUM ========== -->
   <section class="screen" id="scr-album" hidden>
     <div class="gbar">
@@ -352,7 +409,7 @@ const GRADE_L = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 const KEY = 'spelling-game-v1';
 const DEFK = () => ({
   id: 'k' + Date.now().toString(36) + rnd(100, 999), name: '', gender: 'f', grade: 3,
-  stars: 0, stickers: 0, streak: { last: '', count: 0 }, w: {}, cat: {}, days: {},
+  stars: 0, stickers: 0, streak: { last: '', count: 0 }, w: {}, cat: {}, days: {}, lists: [],
   settings: { perRound: 10, voice: true, sound: true, kb: '' }
 });
 let S = loadS();
@@ -395,14 +452,46 @@ function parseLine(line, grade) {
   const [pat, sent = '', emo = ''] = String(line).split('|');
   const toks = [], re = /\[([^\]]*)\]|([^\[]+)/g; let m;
   while ((m = re.exec(pat))) toks.push(m[1] !== undefined ? { alts: m[1].split('/') } : { lit: m[2] });
+  return fromToks(toks, sent, emo, grade);
+}
+function fromToks(toks, sent, emo, grade) {
   let word = ''; const traps = [];
   toks.forEach((t, i) => {
     if (t.lit !== undefined) word += t.lit;
     else { traps.push({ i, pos: word.length, alts: t.alts, cat: catOf(t.alts) }); word += t.alts[0]; }
   });
-  if (!word || !traps.length) return null;
+  if (!word || (!traps.length && grade)) return null;
   return { word, toks, traps, sent: sent.includes('_') ? sent : '_', emo: emo.trim(), g: grade };
 }
+/* A word the family typed in (not in the bank): guess where children usually go wrong. */
+const CUSTOM = {};
+function makeCustom(word) {
+  if (CUSTOM[word]) return CUSTOM[word];
+  const ch = [...word], toks = [];
+  for (let i = 0; i < ch.length;) {
+    const c = ch[i], first = i === 0, last = i === ch.length - 1;
+    let alts = null, len = 1;
+    if ((c === 'ו' || c === 'י') && ch[i + 1] === c && !first) { alts = [c + c, c]; len = 2; }
+    else if (c === 'ך') alts = ['ך', 'ח'];
+    else if (last && FIN[c]) alts = [c, FIN[c]];
+    else if (c === 'ט') alts = ['ט', 'ת'];
+    else if (c === 'ת') alts = ['ת', 'ט'];
+    else if (c === 'ח') alts = ['ח', last ? 'ך' : 'כ'];
+    else if (c === 'כ') alts = ['כ', first ? 'ק' : 'ח'];
+    else if (c === 'ק') alts = ['ק', last ? 'ך' : 'כ'];
+    else if (c === 'א') alts = ['א', last ? 'ה' : 'ע'];
+    else if (c === 'ע') alts = ['ע', 'א'];
+    else if (c === 'ה' && last) alts = ['ה', 'א'];
+    else if (c === 'ס') alts = ['ס', 'ש'];
+    else if (c === 'ב' && !first) alts = ['ב', 'ו'];
+    else if ((c === 'ו' || c === 'י') && !first && !last) alts = [c, ''];
+    toks.push(alts ? { alts } : { lit: c });
+    i += len;
+  }
+  return (CUSTOM[word] = fromToks(toks, '_', '', 0));
+}
+const wordObj = k => BY[k] || makeCustom(k);
+const HEB_WORD = /^[א-ת']{2,16}$/;
 for (const [gr, list] of Object.entries(window.WORDS || {})) {
   GW[gr] = [];
   list.forEach(line => { const w = parseLine(line, +gr); if (w && !BY[w.word]) { BY[w.word] = w; GW[gr].push(w); } });
@@ -430,7 +519,9 @@ function markTraps(w) {
   });
   return html + esc(w.word.slice(last));
 }
-const sentHTML = (w, filled) => esc(w.sent).replace('_', filled ? `<span class="blank fill">${esc(w.word)}</span>` : '<span class="blank"></span>');
+const sentHTML = (w, filled) => w.sent === '_'
+  ? (filled ? `<span class="blank fill">${esc(w.word)}</span>` : `<span class="muted">🎧 ${g('הקשיבי למילה', 'הקשב למילה')}${canSpeakHebrew() ? '' : ' (מישהו צריך להקריא אותה)'}</span>`)
+  : esc(w.sent).replace('_', filled ? `<span class="blank fill">${esc(w.word)}</span>` : '<span class="blank"></span>');
 
 /* letter alignment (edit distance) - marks where the typed word differs */
 function align(a, b) {
@@ -505,7 +596,7 @@ function say(t, force) {
   } catch (e) {}
 }
 // the word, then the sentence with the word in it (the sentence tells which word, e.g. עט or את)
-const sayWord = (w, force) => say(w.word + '. ' + w.sent.replace('_', w.word), force);
+const sayWord = (w, force) => say(w.sent === '_' ? w.word : w.word + '. ' + w.sent.replace('_', w.word), force);
 
 /* ==================================================
    Rewards
@@ -563,7 +654,7 @@ function record(w, ok, cats) {
   d.n++; if (ok) d.ok++;
   save();
 }
-const mistakes = () => Object.keys(P.w).filter(k => P.w[k].miss && BY[k]).map(k => BY[k]);
+const mistakes = () => Object.keys(P.w).filter(k => P.w[k].miss && HEB_WORD.test(k)).map(wordObj);
 function wordWeight(w) {
   const s = P.w[w.word];
   if (!s) return 3;           // new word
@@ -590,7 +681,8 @@ const MODES = {
   pick:    { t: 'איזו נכונה?', e: '🎯', d: () => g('בחרי את הכתיב הנכון', 'בחר את הכתיב הנכון') },
   missing: { t: 'האות החסרה', e: '🧩', d: () => g('השלימי את האות', 'השלם את האות') },
   dict:    { t: 'הכתבה', e: '✍️', d: () => g('שמעי וכתבי את כל המילה', 'שמע וכתוב את כל המילה') },
-  mist:    { t: 'השגיאות שלי', e: '🔁', d: () => { const n = mistakes().length; return n ? `${n} מילים מחכות לתרגול` : 'אין כרגע מילים לתרגול 🎉'; } }
+  mist:    { t: 'השגיאות שלי', e: '🔁', d: () => { const n = mistakes().length; return n ? `${n} מילים מחכות לתרגול` : 'אין כרגע מילים לתרגול 🎉'; } },
+  test:    { t: 'מבחן', e: '📝', hide: true }
 };
 const V = x => typeof x === 'function' ? x() : x;
 function renderHome() {
@@ -604,11 +696,12 @@ function renderHome() {
   $('#lvl-bar').style.width = Math.round(100 * (P.stars - lo) / (hi - lo)) + '%';
   $('#grades').innerHTML = '<span class="gl">מילים של כיתה:</span><span class="gr">' + range(1, 6).map(n => `<button class="gbtn${P.grade === n ? ' on' : ''}" data-grade="${n}" aria-label="כיתה ${GRADE_L[n]}">${GRADE_L[n]}</button>`).join('') + '</span>';
   const nm = mistakes().length;
-  $('#tiles').innerHTML = Object.entries(MODES).map(([k, m]) => {
+  const nl = (P.lists || []).length;
+  $('#tiles').innerHTML = Object.entries(MODES).filter(([, m]) => !m.hide).map(([k, m]) => {
     const cls = (k === 'dict' ? ' featured' : '') + (k === 'mist' && !nm ? ' dim' : '');
     const badge = k === 'mist' && nm ? `<span class="badge">${nm}</span>` : '';
     return `<button class="tile${cls}" data-mode="${k}"><span class="te">${m.e}</span><span><b>${V(m.t)}${badge}</b><small>${V(m.d)}</small></span></button>`;
-  }).join('');
+  }).join('') + `<button class="tile featured" data-act="lists"><span class="te">📋</span><span><b>רשימות למבחן</b><small>${nl ? (nl === 1 ? 'רשימה אחת' : nl + ' רשימות') + ' · מבחן או תרגול' : g('בחרי מילים והיבחני עליהן', 'בחר מילים והיבחן עליהן')}</small></span></button>`;
   $('#tog-sound').textContent = P.settings.sound ? '🔊' : '🔇';
   updateChips();
   show('scr-home');
@@ -644,10 +737,17 @@ function switchKid(id) {
 let R = null;
 // timeouts that die with the round (going home or starting a new round cancels them)
 function later(fn, ms) { const r = R; setTimeout(() => { if (R === r && R) fn(); }, ms); }
-function startMode(mode) {
+// list: a word list of this player - the round uses only its words
+function startMode(mode, list) {
   ac();
   let pool, total = P.settings.perRound;
-  if (mode === 'mist') {
+  if (list) {
+    pool = list.words.filter(k => HEB_WORD.test(k)).map(wordObj);
+    if (mode === 'pick' || mode === 'missing') pool = pool.filter(w => w.traps.length);
+    if (!pool.length) { toast('אין ברשימה מילים מתאימות לתרגול הזה'); return; }
+    if (mode === 'test') { pool = shuffle(pool.slice()); total = pool.length; }
+    else total = Math.min(total, pool.length);
+  } else if (mode === 'mist') {
     pool = shuffle(mistakes());
     if (!pool.length) { toast(g('אין שגיאות לתרגל, כל הכבוד!', 'אין שגיאות לתרגל, כל הכבוד!')); return; }
     total = Math.min(total, pool.length);
@@ -655,16 +755,16 @@ function startMode(mode) {
     pool = GW[P.grade] || [];
     if (!pool.length) { toast('אין מילים לכיתה הזאת'); return; }
   }
-  R = { mode, pool, idx: 0, total, correct: 0, answered: 0, stars: 0, t0: Date.now(),
+  R = { mode, list, pool, idx: 0, total, correct: 0, answered: 0, stars: 0, t0: Date.now(), answers: [],
         seen: new Set(), missed: new Set(), cleared: [], newStickers: [], levelUp: 0, locked: false, input: '' };
-  $('#g-title').textContent = MODES[mode].e + ' ' + V(MODES[mode].t);
+  $('#g-title').textContent = MODES[mode].e + ' ' + V(MODES[mode].t) + (list ? ' · ' + list.name : '');
   setMsg('');
   updateChips();
   show('scr-game');
   nextQ();
 }
 function chooseWord() {
-  if (R.mode === 'mist') return R.pool[R.idx - 1];
+  if (R.mode === 'mist' || R.mode === 'test') return R.pool[R.idx - 1];
   const fresh = R.pool.filter(w => !R.seen.has(w.word));
   const list = fresh.length ? fresh : R.pool;
   const w = wpick(list, list.map(wordWeight));
@@ -680,7 +780,7 @@ function nextQ() {
   R.idx++; R.attempts = 0; R.locked = false; R.input = ''; R.revealing = false;
   setProg((R.idx - 1) / R.total);
   R.w = chooseWord();
-  const type = R.mode === 'mist' ? 'dict' : R.mode;
+  const type = R.mode === 'mist' || R.mode === 'test' ? 'dict' : R.mode;
   R.type = type;
   RENDER[type]();
   if (P.settings.voice) setTimeout(() => { if (R && R.w) sayWord(R.w); }, 250);
@@ -742,6 +842,15 @@ function checkDict() {
   if (R.locked || !R.input) return;
   const w = R.w, typed = norm(R.input), ok = typed === w.word;
   R.locked = true;
+  if (R.mode === 'test') {
+    // a test: no help and no right/wrong until the end
+    record(w, ok); R.answered++; if (ok) R.correct++;
+    R.answers.push({ w, typed, ok });
+    paintTyped(); sfx('tap');
+    setMsg('✓ נשמר', 'hint');
+    later(nextQ, 650);
+    return;
+  }
   if (ok) {
     if (R.attempts === 0) { record(w, true); R.correct++; }
     R.answered++;
@@ -812,9 +921,38 @@ function answerMissing(btn, val) {
 }
 
 /* ---- end of round ---- */
+function endTest() {
+  const score = Math.round(100 * R.correct / Math.max(1, R.answered));
+  if (R.correct) addStars(R.correct);
+  if (score === 100) addStars(5);
+  const L = R.list;
+  L.tests = (L.tests || []).concat({ d: today(), score }).slice(-10);
+  save();
+  const wrong = R.answers.filter(a => !a.ok);
+  const title = score === 100 ? `מושלם, ${N()}! 🏆` : score >= 85 ? `כל הכבוד, ${N()}!` : score >= 60 ? `יפה מאוד, ${N()}!` : g(`ממשיכות להתאמן, ${N()}!`, `ממשיכים להתאמן, ${N()}!`);
+  let rewards = '';
+  if (score === 100) rewards += '<div class="reward">בונוס מבחן מושלם: +5 ⭐</div>';
+  if (R.newStickers.length) rewards += `<div class="reward">מדבקות חדשות לאלבום!<br>${R.newStickers.map((s, i) => `<span class="stk" style="animation-delay:${.3 + i * .2}s">${s}</span>`).join(' ')}</div>`;
+  if (R.levelUp) rewards += `<div class="reward">🎉 עלית לרמה ${R.levelUp}: ${levelName(R.levelUp)}!</div>`;
+  const fixes = wrong.length ? `<div class="panel" style="margin-top:16px;text-align:center"><h3>${g('בואי נתקן', 'בוא נתקן')} (${wrong.length})</h3>${wrong.map(a => {
+      const d = align(a.typed, a.w.word);
+      return `<div class="test-row" style="margin:8px 0"><span class="muted" style="font-size:16px">כתבת</span><span>${paint(a.typed, d.ta)}</span><span class="muted" style="font-size:16px">נכון</span><span style="color:#065f46">${paint(a.w.word, d.tb)}</span></div>`;
+    }).join('')}<div class="muted" style="font-size:15px">המילים האלה נוספו ל"השגיאות שלי".</div></div>` : '';
+  $('#result').innerHTML = `<h2>${title}</h2>
+    <div class="sub">מבחן: ${esc(L.name)}</div>
+    <div class="big-score">${score}</div>
+    <div class="sub">כתבת נכון <b>${R.correct}</b> מתוך <b>${R.answered}</b> מילים</div>
+    <div class="earned">+${R.stars} ⭐</div>
+    ${rewards}${fixes}
+    <div class="actions">${wrong.length ? `<button class="main-btn" data-act="practicewrong">${g('תרגלי את הטעויות', 'תרגל את הטעויות')} 🔁</button>` : ''}<button class="main-btn alt" data-act="lists">לרשימות 📋</button><button class="main-btn alt" data-home>הביתה 🏠</button></div>`;
+  show('scr-result');
+  if (score >= 85 || R.newStickers.length) { sfx('win'); confetti(); }
+  say(title.replace(/<[^>]+>/g, '') + ' הציון שלך: ' + score);
+}
 function endRound() {
   const d = P.days[today()] || (P.days[today()] = { n: 0, ok: 0, ms: 0 });
   d.ms += Date.now() - R.t0;
+  if (R.mode === 'test') return endTest();
   const acc = R.answered ? Math.min(1, R.correct / R.answered) : 0;
   let bonus = 0;
   if (acc === 1 && R.answered) bonus = 3;
@@ -827,7 +965,7 @@ function endRound() {
   if (R.cleared.length) rewards += `<div class="reward">🎯 ${R.cleared.length === 1 ? 'מילה אחת יצאה' : R.cleared.length + ' מילים יצאו'} מרשימת השגיאות!<div class="wchips">${R.cleared.map(x => `<span class="wchip">${esc(x)}</span>`).join('')}</div></div>`;
   if (R.newStickers.length) rewards += `<div class="reward">מדבקות חדשות לאלבום!<br>${R.newStickers.map((s, i) => `<span class="stk" style="animation-delay:${.3 + i * .2}s">${s}</span>`).join(' ')}</div>`;
   if (R.levelUp) rewards += `<div class="reward">🎉 עלית לרמה ${R.levelUp}: ${levelName(R.levelUp)}!</div>`;
-  if (R.missed.size) rewards += `<div class="reward" style="background:var(--soft);color:var(--ink2)">מילים לחזור עליהן (הן מחכות ב"השגיאות שלי"):<div class="wchips">${[...R.missed].map(x => `<span class="wchip">${markTraps(BY[x])}</span>`).join('')}</div></div>`;
+  if (R.missed.size) rewards += `<div class="reward" style="background:var(--soft);color:var(--ink2)">מילים לחזור עליהן (הן מחכות ב"השגיאות שלי"):<div class="wchips">${[...R.missed].map(x => `<span class="wchip">${markTraps(wordObj(x))}</span>`).join('')}</div></div>`;
   $('#result').innerHTML = `<h2>${titles[rating]}</h2>
     <div class="big-stars">${[0, 1, 2].map(i => `<span class="${i < rating ? '' : 'off'}" style="animation-delay:${i * .18}s">⭐</span>`).join('')}</div>
     <div class="sub">כתבת נכון בניסיון הראשון <b>${R.correct}</b> מתוך <b>${R.answered}</b> מילים</div>
@@ -868,6 +1006,72 @@ function confetti() {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
     if (t - t0 < 3200) requestAnimationFrame(f); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
   })(t0);
+}
+
+/* ==================================================
+   Word lists: words chosen for a test (e.g. this week's school dictation)
+   ================================================== */
+function renderLists() {
+  const L = P.lists || (P.lists = []);
+  $('#lists').innerHTML = L.length ? L.map(l => {
+    const last = (l.tests || []).slice(-1)[0];
+    return `<div class="panel lcard"><h3><span>📋 ${esc(l.name)} <span class="muted" style="font-size:15px">(${l.words.length} מילים)</span></span>${last ? `<span class="score">ציון אחרון: ${last.score}</span>` : ''}</h3>
+      <div class="lchips">${l.words.slice(0, 14).map(w => `<span class="lchip">${esc(w)}</span>`).join('')}${l.words.length > 14 ? '<span class="lchip">…</span>' : ''}</div>
+      <div class="lbtns">
+        <button class="main-btn" data-ltest="${l.id}">📝 מבחן על הרשימה</button>
+        <button class="soft-btn" data-lmode="dict" data-lid="${l.id}">✍️ הכתבה</button>
+        <button class="soft-btn" data-lmode="pick" data-lid="${l.id}">🎯 איזו נכונה?</button>
+        <button class="soft-btn" data-lmode="missing" data-lid="${l.id}">🧩 האות החסרה</button>
+        <button class="soft-btn" data-ledit="${l.id}">✏️ עריכה</button>
+      </div></div>`;
+  }).join('') : `<div class="panel" style="text-align:center"><div style="font-size:50px">📋</div>
+      <h3>עדיין אין רשימות</h3><div class="muted">יוצרים רשימה מהמילים שצריך לדעת, למשל רשימת ההכתבה של השבוע, ואז מתאמנים עליה ונבחנים.</div></div>`;
+  show('scr-lists');
+}
+const listById = id => (P.lists || []).find(l => l.id === id);
+
+let E = null, eGrade = 0;   // the list being edited (a copy until saved)
+function openEditor(id) {
+  const l = id && listById(id);
+  E = l ? { id: l.id, name: l.name, words: l.words.slice(), isNew: false } : { id: 'l' + Date.now().toString(36), name: '', words: [], isNew: true };
+  eGrade = P.grade;
+  $('#e-title').textContent = E.isNew ? 'רשימה חדשה' : 'עריכת רשימה';
+  $('#e-name').value = E.name || (E.isNew ? 'הכתבה ' + ((P.lists || []).length + 1) : '');
+  $('#e-type').value = ''; $('#e-msg').textContent = ''; $('#e-msg').className = 'msg';
+  $('#e-del').hidden = E.isNew;
+  paintEditor();
+  show('scr-edit');
+}
+function paintEditor() {
+  $('#e-count').textContent = E.words.length;
+  $('#e-words').innerHTML = E.words.length ? E.words.map(w => `<button class="lchip" data-rmword="${esc(w)}" aria-label="הסרת ${esc(w)}">${esc(w)}<span class="rm">×</span></button>`).join('')
+    : '<span class="muted">עדיין לא נבחרו מילים</span>';
+  $('#e-grades').innerHTML = range(1, 6).map(n => `<button class="gbtn${eGrade === n ? ' on' : ''}" data-egrade="${n}">${GRADE_L[n]}</button>`).join('');
+  const sel = new Set(E.words);
+  $('#e-bank').innerHTML = (GW[eGrade] || []).map(w => `<button class="lchip${sel.has(w.word) ? ' on' : ''}" data-bankword="${esc(w.word)}">${esc(w.word)}</button>`).join('');
+}
+function addTyped() {
+  const raw = $('#e-type').value.replace(/[׳’`´]/g, "'").replace(/[֑-ׇ]/g, '');   // drop niqqud
+  const parts = raw.split(/[\s,،;.\-–־]+/).filter(Boolean);
+  const good = [], bad = [];
+  parts.forEach(p => (HEB_WORD.test(p) ? good : bad).push(p));
+  let added = 0;
+  good.forEach(w => { if (!E.words.includes(w) && E.words.length < 60) { E.words.push(w); added++; } });
+  const m = $('#e-msg');
+  if (bad.length) { m.className = 'msg bad'; m.textContent = 'לא נוספו (רק אותיות עבריות): ' + bad.join(', '); }
+  else if (added) { m.className = 'msg ok'; m.textContent = added === 1 ? 'נוספה מילה אחת' : `נוספו ${added} מילים`; }
+  else { m.className = 'msg'; m.textContent = ''; }
+  $('#e-type').value = bad.join(' ');
+  paintEditor();
+}
+function saveList() {
+  if ($('#e-type').value.trim()) addTyped();
+  if (!E.words.length) { const m = $('#e-msg'); m.className = 'msg bad'; m.textContent = 'צריך לפחות מילה אחת'; return; }
+  E.name = $('#e-name').value.trim() || 'רשימה';
+  const L = P.lists || (P.lists = []), old = listById(E.id);
+  if (old) { old.name = E.name; old.words = E.words; }
+  else L.push({ id: E.id, name: E.name, words: E.words, tests: [] });
+  save(); toast('הרשימה נשמרה'); renderLists();
 }
 
 /* ==================================================
@@ -981,7 +1185,29 @@ document.addEventListener('click', e => {
   if (el.dataset.act === 'speak') return R && R.w && sayWord(R.w, true);
   if (el.dataset.act === 'retry') return retryDict();
   if (el.dataset.act === 'next') return R && nextQ();
-  if (el.hasAttribute('data-again')) return startMode(R.mode);
+  if (el.dataset.act === 'lists') { R = null; return renderLists(); }
+  if (el.dataset.act === 'newlist') return openEditor();
+  if (el.dataset.act === 'addtyped') return addTyped();
+  if (el.dataset.act === 'savelist') return saveList();
+  if (el.dataset.act === 'dellist') {
+    if (confirm('למחוק את הרשימה?')) { P.lists = P.lists.filter(l => l.id !== E.id); save(); renderLists(); }
+    return;
+  }
+  if (el.dataset.act === 'practicewrong') {
+    const words = R.answers.filter(a => !a.ok).map(a => a.w.word);
+    return startMode('dict', { id: '', name: 'הטעויות מהמבחן', words });
+  }
+  if (el.dataset.ltest) return startMode('test', listById(el.dataset.ltest));
+  if (el.dataset.lmode) return startMode(el.dataset.lmode, listById(el.dataset.lid));
+  if (el.dataset.ledit) return openEditor(el.dataset.ledit);
+  if (el.dataset.egrade) { eGrade = +el.dataset.egrade; return paintEditor(); }
+  if (el.dataset.bankword !== undefined) {
+    const w = el.dataset.bankword, i = E.words.indexOf(w);
+    if (i >= 0) E.words.splice(i, 1); else if (E.words.length < 60) E.words.push(w);
+    sfx('tap'); return paintEditor();
+  }
+  if (el.dataset.rmword !== undefined) { E.words = E.words.filter(w => w !== el.dataset.rmword); return paintEditor(); }
+  if (el.hasAttribute('data-again')) return startMode(R.mode, R.list);
   if (el.hasAttribute('data-home')) return goHome();
   switch (el.id) {
     case 'g-back': return goHome();
@@ -1017,7 +1243,7 @@ const CODE_HE = { KeyW: "'", KeyE: 'ק', KeyR: 'ר', KeyT: 'א', KeyY: 'ט', Key
   KeyA: 'ש', KeyS: 'ד', KeyD: 'ג', KeyF: 'כ', KeyG: 'ע', KeyH: 'י', KeyJ: 'ח', KeyK: 'ל', KeyL: 'ך', Semicolon: 'ף',
   KeyZ: 'ז', KeyX: 'ס', KeyC: 'ב', KeyV: 'ה', KeyB: 'נ', KeyN: 'מ', KeyM: 'צ', Comma: 'ת', Period: 'ץ' };
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') { if (e.key === 'Enter' && e.target.id === 'gate-in') tryGate(); return; }
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') { if (e.key === 'Enter' && e.target.id === 'gate-in') tryGate(); return; }
   if (!R || $('#scr-game').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
   if (e.key === 'Enter') {
     e.preventDefault();
