@@ -310,6 +310,106 @@
          padding:12px 22px; border-radius:999px; font-weight:800; font-size:18px; z-index:60; transition:transform .35s ease; box-shadow:0 8px 24px rgba(0,0,0,.25); white-space:nowrap}
   #toast.on{transform:translate(-50%,0); visibility:visible}
 
+
+  /* ---------- letters world ---------- */
+  .t-lw{--c:#8e5cf7; --cd:#6237c9}
+  #scr-lw{--tc:#8e5cf7; --tcd:#6237c9; --tsoft:#ece3ff}
+  .lw-ani svg{display:block; width:100%; height:100%; overflow:visible}
+  .lw-tbtn{background:var(--tc) !important; box-shadow:0 5px 0 var(--tcd) !important}
+  .lw-daily{display:flex; align-items:center; gap:14px; width:100%; border:none; border-radius:var(--r); padding:14px 16px; color:#fff; text-align:right;
+    background:linear-gradient(135deg,#ff9f43,#ff6fae); box-shadow:0 6px 0 #d4567f; margin-bottom:14px}
+  .lw-daily .big{font-size:42px; line-height:1}
+  .lw-daily b{display:block; font-size:21px} .lw-daily small{font-size:15px; opacity:.95}
+  .lw-daily.done{background:linear-gradient(135deg,#2ecc71,#1dd1a1); box-shadow:0 6px 0 #1f9d55}
+  .lw-daily:disabled{filter:grayscale(.8); opacity:.6}
+  .lw-mapbtn{width:100%; margin-bottom:16px}
+  .lw-path{display:flex; flex-direction:column; gap:12px; padding-bottom:8px}
+  .lw-stop{position:relative; display:flex; align-items:center; gap:12px; width:84%; border:none; background:#fff; border-radius:24px; padding:10px 14px;
+    box-shadow:0 5px 0 var(--line); text-align:right; border-right:7px solid var(--tc) !important}
+  .lw-stop:nth-child(odd){align-self:flex-start} .lw-stop:nth-child(even){align-self:flex-end}
+  .lw-stop .lw-ani{width:64px; height:64px; flex:none}
+  .lw-stop b{display:block; font-size:19px} .lw-stop small{display:block; color:var(--muted); font-weight:700; font-size:14px}
+  .lw-stop.locked{background:#f4eee4; box-shadow:none; border-right-color:#ddd2c0 !important}
+  .lw-stop.locked .lw-ani{filter:grayscale(1); opacity:.45}
+  .lw-stop.next{box-shadow:0 0 0 3px var(--tc), 0 5px 0 var(--tcd); animation:lwpulse 1.8s ease-in-out infinite}
+  @keyframes lwpulse{50%{transform:scale(1.03)}}
+  .lw-stop .crown{position:absolute; top:-14px; left:12px; font-size:28px}
+  .lw-fin{display:inline-block; background:var(--tsoft); color:var(--tcd); border-radius:8px; padding:0 6px; font-size:15px}
+  .lw-pips{display:flex; gap:5px; margin-top:5px} .lw-pips i{width:12px; height:12px; border-radius:50%; background:#ece2d2} .lw-pips i.on{background:var(--green)}
+  .lw-hero{text-align:center; background:radial-gradient(circle at 50% 60%, #fff 0, #fff 45%, var(--tsoft) 100%); border-radius:30px; box-shadow:0 6px 0 var(--line); padding:14px 16px 16px; margin-bottom:16px}
+  .lw-hero .lw-ani{width:140px; height:140px; margin:0 auto; animation:bounce 2.2s ease-in-out infinite}
+  .lw-hero h2{margin:6px 0 2px; font-size:25px}
+  .lw-hero p{margin:4px 0 0; color:var(--muted); font-weight:700; font-size:16px; line-height:1.5}
+  .lw-acts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px}
+  .lw-act{position:relative; border:none; border-radius:20px; padding:14px 8px; min-height:108px; color:#fff; font-weight:800; background:var(--tc); box-shadow:0 6px 0 var(--tcd);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px}
+  .lw-act:active:not(:disabled){transform:translateY(5px); box-shadow:0 1px 0 var(--tcd)}
+  .lw-act .ti{font-size:32px; line-height:1.1} .lw-act b{font-size:18px} .lw-act small{font-size:13px; opacity:.95}
+  .lw-act.done::after{content:'✓'; position:absolute; top:8px; left:10px; width:26px; height:26px; border-radius:50%; background:#fff; color:var(--green-d); font-size:17px; display:grid; place-items:center}
+  .lw-act:disabled{filter:grayscale(1); opacity:.4; cursor:default}
+  .lw-act.wide{grid-column:span 2; min-height:76px; flex-direction:row; gap:10px}
+  .lw-lesson{background:#fff; border-radius:28px; box-shadow:0 6px 0 var(--line); padding:16px; min-height:420px; display:flex; flex-direction:column; gap:14px}
+  .lw-top{display:flex; gap:12px; align-items:flex-start}
+  .lw-top .lw-ani{width:92px; height:92px; flex:none; animation:bounce 2.2s ease-in-out infinite}
+  .lw-bubble{flex:1; background:var(--tsoft); border-radius:20px 6px 20px 20px; padding:12px 15px; font-size:clamp(18px,4.8vw,21px); font-weight:700; line-height:1.55; animation:in .3s}
+  .lw-vis{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center}
+  .lw-drawsvg{width:min(52vw,200px); height:min(52vw,200px)}
+  .lw-draw{fill:transparent; stroke:var(--tcd); stroke-width:3; stroke-dasharray:1100; stroke-dashoffset:1100; animation:lwdraw 2.2s ease-in-out forwards, lwfill .6s 2s forwards}
+  @keyframes lwdraw{to{stroke-dashoffset:0}}
+  @keyframes lwfill{to{fill:var(--tc)}}
+  @keyframes lwpop{from{transform:scale(0); opacity:0} to{transform:none; opacity:1}}
+  .lw-words{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+  .lw-word{border:none; background:#fff; border-radius:18px; padding:10px 14px; box-shadow:0 4px 0 var(--line); font-size:24px; font-weight:800; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; gap:2px; animation:lwpop .35s both; border:2px solid var(--tsoft)}
+  .lw-word .em{font-size:42px; line-height:1.1}
+  .lw-word .f{color:var(--tc)}
+  .lw-syl{min-width:86px; font-size:46px; color:var(--tcd)}
+  .lw-pair{display:flex; gap:26px; font-size:96px; font-weight:800; color:var(--tc)}
+  .lw-opts{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+  .lw-opt{border:none; background:#fff; border-radius:20px; min-height:96px; font-size:clamp(48px,14vw,64px); font-weight:800; color:var(--ink); box-shadow:0 5px 0 var(--line)}
+  .lw-opt:active:not(:disabled){transform:translateY(4px); box-shadow:0 1px 0 var(--line)}
+  .lw-opt.ok{background:var(--green); color:#fff; box-shadow:0 5px 0 var(--green-d); animation:pop .35s}
+  .lw-opt.bad{background:var(--red); color:#fff; box-shadow:0 5px 0 var(--red-d); animation:shake .4s}
+  .lw-q{position:relative; background:#fff; border-radius:28px; padding:18px 16px; text-align:center; box-shadow:0 6px 0 var(--line); margin-bottom:16px}
+  .lw-q.small{box-shadow:none; background:var(--tsoft); margin:0; padding:10px 22px}
+  .lw-q .em{font-size:76px; line-height:1.1}
+  .lw-q .wd{font-size:clamp(34px,10vw,48px); font-weight:800}
+  .lw-q .hole{display:inline-block; min-width:.9em; border-bottom:5px dashed var(--tc); color:var(--tc)}
+  .lw-sayq{position:absolute; top:12px; left:12px}
+  .lw-tbar{height:10px; max-width:320px; margin:14px auto 0; background:#f4eee4; border-radius:999px; overflow:hidden}
+  .lw-tbar div{height:100%; width:100%; background:linear-gradient(90deg,var(--yellow),var(--orange)); border-radius:999px; animation:lwdrain linear forwards}
+  @keyframes lwdrain{to{width:0}}
+  .lw-target{display:flex; align-items:center; justify-content:center; gap:12px; margin:4px 0 14px; font-weight:800; font-size:20px}
+  .lw-target b{font-size:56px; line-height:1.2; color:var(--tc); background:#fff; border-radius:18px; padding:0 18px; box-shadow:0 4px 0 var(--line)}
+  .lw-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+  .lw-cell{border:none; background:#fff; border-radius:16px; min-height:76px; font-size:44px; font-weight:800; color:var(--ink); box-shadow:0 4px 0 var(--line)}
+  .lw-cell.ok{background:var(--green); color:#fff; box-shadow:0 4px 0 var(--green-d); animation:pop .35s}
+  .lw-cell.bad{background:#ffe1e2; animation:shake .4s}
+  .lw-trace{position:relative; width:min(84vw,340px); aspect-ratio:1; margin:0 auto 6px; background:#fff; border-radius:28px; box-shadow:0 6px 0 var(--line); touch-action:none}
+  .lw-trace canvas{position:absolute; inset:0; width:100%; height:100%}
+  .lw-trace canvas{touch-action:none; opacity:.85}
+  .lw-boss{display:flex; align-items:center; gap:12px; background:#fff; border-radius:24px; padding:8px 14px; box-shadow:0 5px 0 var(--line); margin-bottom:16px}
+  .lw-boss b{display:block; margin-bottom:6px}
+  .lw-boss .meter div{background:linear-gradient(90deg,#ff5a5f,#ff9f43)}
+  .lw-mon{width:90px; height:90px; flex:none}
+  .lw-mon svg{width:100%; height:100%}
+  .lw-mon.hit{animation:lwhit .5s}
+  @keyframes lwhit{20%{transform:translateX(10px) rotate(10deg) scale(.88); filter:brightness(1.9)}60%{transform:translateX(-6px) rotate(-6deg)}}
+  .lw-mon.atk{animation:lwatk .55s}
+  @keyframes lwatk{45%{transform:translateX(-30px) scale(1.15)}}
+  .lw-mon.dead{animation:lwgone .9s forwards}
+  @keyframes lwgone{to{transform:scale(.3); opacity:0}}
+  .lw-map{display:grid; grid-template-columns:repeat(6,1fr); gap:8px}
+  .lw-m{border-radius:14px; padding:6px 0; text-align:center; font-size:34px; font-weight:800; line-height:1.2}
+  .lw-m small{display:block; font-size:15px; opacity:.8}
+  .lw-l0{background:#f4eee4; color:#b3a893} .lw-l1{background:#ffeaa8; color:#8a6300} .lw-l2{background:#bff3d6; color:#157a43}
+  .lw-l3{background:linear-gradient(160deg,#ffe58a,#ffc83d); color:#7a5200; box-shadow:0 2px 0 #e0a400}
+  .lw-legend{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:14px 0 4px; font-size:14px; color:var(--muted); font-weight:700}
+  .lw-legend span{display:inline-flex; align-items:center; gap:6px}
+  .lw-legend i{width:14px; height:14px; border-radius:5px; display:inline-block}
+  .lw-reward{background:linear-gradient(160deg,#fff6d6,#ffe9f3); border-radius:22px; padding:14px; margin:14px 0 0; font-weight:800; font-size:18px}
+  .lw-reward.gold{background:linear-gradient(160deg,#fff3b0,#ffd23f); font-size:20px}
+
   @media (max-width:420px){
     .key{height:50px; font-size:22px; border-radius:11px}
     .kb-row{gap:4px}
@@ -459,6 +559,13 @@
       <div class="msg" id="gate-msg"></div>
     </div>
     <div id="parent-body" hidden></div>
+  </section>
+
+  <!-- ========== LETTERS WORLD ========== -->
+  <section class="screen" id="scr-lw" hidden>
+    <div class="gbar"><button class="icon-btn" id="lw-back" aria-label="חזרה">→</button><div class="gtitle" id="lw-title"></div><span class="chip" id="lw-chip"></span></div>
+    <div id="lw-body"></div>
+    <div class="msg" id="lw-msg"></div>
   </section>
 </div>
 
@@ -941,7 +1048,8 @@ function renderHome() {
   $('#tiles').innerHTML = Object.entries(MODES).filter(([, m]) => !m.hide).map(([k, m]) => {
     const badge = k === 'mist' && nm ? `<span class="badge">${nm}</span>` : '';
     return `<button class="tile t-${k}" data-mode="${k}">${badge}<span class="ti">${m.e}</span><b>${V(m.t)}</b><small>${V(m.d)}</small></button>`;
-  }).join('') + `<button class="tile t-lists" data-act="lists"><span class="ti">📋</span><b>רשימות למבחן</b><small>${nl ? (nl === 1 ? 'רשימה אחת' : nl + ' רשימות') : g('בוחרים מילים ונבחנים', 'בוחרים מילים ונבחנים')}</small></button>`;
+  }).join('') + `<button class="tile t-lw" data-act="lworld"><span class="ti">🔤</span><b>עולם האותיות</b><small>אות אחרי אות, עם משחקים</small></button>`
+    + `<button class="tile t-lists" data-act="lists"><span class="ti">📋</span><b>רשימות למבחן</b><small>${nl ? (nl === 1 ? 'רשימה אחת' : nl + ' רשימות') : g('בוחרים מילים ונבחנים', 'בוחרים מילים ונבחנים')}</small></button>`;
   const owned = Object.keys(P.chars.owned).length, locked = CHARS.length - owned;
   $('#heroes-buddy').innerHTML = charSVG(charById(CHARS.find(c => !P.chars.owned[c.id]) ? 'kochavit' : P.chars.buddy), 'base', !!CHARS.find(c => !P.chars.owned[c.id]));
   $('#heroes-sub').textContent = `${owned} מתוך ${CHARS.length} גיבורים` + (P.freeBoxes ? ' · 🎁 תיבה חינם מחכה!' : locked ? (P.stars >= BOX_COST ? ' · אפשר לפתוח תיבה!' : ` · עוד ${BOX_COST - P.stars} ⭐ לתיבה`) : '');
@@ -1513,6 +1621,410 @@ document.addEventListener('change', e => {
   save();
 });
 
+
+/* ==================================================
+   עולם האותיות - track 1 "מכירים אותיות" (for children learning to read)
+   One letter per station, in teaching order. The letter itself is the character.
+   Each letter has a Leitner box: it climbs only on a fast, correct answer on a day it is due,
+   so gold means the letter is recognised instantly on several different days.
+   No stars or boxes inside the world on purpose: the reward is the letter map turning gold.
+   ================================================== */
+const LW_INT = [0, 1, 2, 4, 7, 14], LW_GOLD = 3;
+const LW_COL = [['#8e5cf7', '#6237c9', '#ece3ff'], ['#ff6fae', '#d94b8a', '#ffe3f0'], ['#3fa7ff', '#1f7fd1', '#dff0ff'], ['#2ecc71', '#1f9d55', '#dcf7e8'],
+  ['#ff9f43', '#de7a12', '#ffeedc'], ['#1dd1a1', '#0f9f7a', '#d6f7ee'], ['#ff5a5f', '#d63c41', '#ffe1e2'], ['#c68a4a', '#8d5524', '#f6e7d4']];
+// letter, its name (with niqqud, for reading aloud), words that start with it (first = the letter's animal or friend), look-alike letters
+const LW = [
+  ['ל', 'לָמֶד', 'לטאה🦎 לימון🍋 לב❤️ לחם🍞', 'גרו'],
+  ['מ', 'מֵם', 'מכונית🚗 מטריה☂️ מפתח🔑 מלך🤴', 'טסם', 'ם', 'ים🌊'],
+  ['ב', 'בֵּית', 'ברווז🦆 בית🏠 בננה🍌 בלון🎈', 'כפנ', '', '', 'עם נקודה בבטן אני בּ, כמו בננה. בלי נקודה אני נשמעת כמו ו, כמו בסוף המילה כוכב.'],
+  ['ש', 'שִׁין', 'שועל🦊 שמש☀️ שעון⏰ שן🦷', 'עצט', '', '', 'כשהנקודה למעלה מימין אני שׁ, כמו שמש. כשהנקודה משמאל אני שׂ, כמו שׂמחה.'],
+  ['א', 'אָלֶף', 'אריה🦁 אבטיח🍉 אוטובוס🚌 אוזן👂', 'עצח'],
+  ['ת', 'תָּו', 'תנין🐊 תפוח🍎 תות🍓 תרנגול🐓', 'חהט'],
+  ['ד', 'דָּלֶת', 'דב🐻 דג🐟 דלת🚪 דבורה🐝', 'רהכ'],
+  ['נ', 'נוּן', 'נמר🐯 נחש🐍 נר🕯️ נעל👟', 'גכן', 'ן', 'בלון🎈'],
+  ['ר', 'רֵישׁ', 'רובוט🤖 רכבת🚂 רגל🦶 רמזור🚦', 'דוכ'],
+  ['י', 'יוֹד', 'ינשוף🦉 יד✋ ירח🌙 יער🌲', 'וזן'],
+  ['ה', 'הֵא', 'היפופוטם🦛 הר⛰️ הליקופטר🚁 המבורגר🍔', 'חתק'],
+  ['ו', 'וָו', 'ורד🌹 וופל🧇 וילון🪟', 'זין'],
+  ['ג', 'גִּימֶל', 'גמל🐫 גזר🥕 גלידה🍦 גיטרה🎸', 'נכצ'],
+  ['ק', 'קוֹף', 'קוף🐒 קיפוד🦔 קשת🌈 קקטוס🌵', 'הףח'],
+  ['פ', 'פֵּא', 'פיל🐘 פרח🌸 פרפר🦋 פיצה🍕', 'כבף', 'ף', 'אף👃', 'עם נקודה בבטן אני פּ, כמו פיל. בלי נקודה אני פ רכה, כמו בסוף המילה אף.'],
+  ['ס', 'סָמֶךְ', 'סוס🐴 סבון🧼 סוכריה🍬 סל🧺', 'םטע'],
+  ['ח', 'חֵית', 'חתול🐱 חלב🥛 חסה🥬 חללית🚀', 'התק'],
+  ['כ', 'כַּף', 'כלב🐶 כדור⚽ כוכב⭐ כובע🎩', 'בנפ', 'ך', 'מלך🤴', 'עם נקודה בבטן אני כּ, כמו כלב. בלי נקודה אני נשמעת כמו ח, כמו באמצע המילה סוכריה.'],
+  ['ע', 'עַיִן', 'עכבר🐭 עוגה🎂 עץ🌳 ענן☁️', 'צאש'],
+  ['ז', 'זַיִן', 'זאב🐺 זברה🦓 זיקוקים🎆 זית🫒', 'וןי'],
+  ['ט', 'טֵית', 'טווס🦚 טלפון📱 טרקטור🚜 טלוויזיה📺', 'מסש'],
+  ['צ', 'צָדִי', 'צב🐢 צפרדע🐸 ציפור🐦 צבע🎨', 'עץש', 'ץ', 'עץ🌳']
+].map(([L, n, ws, sim, fin, fw, dag], i) => {
+  const split = s => { const m = s.match(/^([א-ת]+)(.*)$/); return [m[1], m[2]]; }, c = LW_COL[i % LW_COL.length];
+  return { L, n, w: ws.split(' ').map(split), sim: [...sim], fin: fin || '', finW: fw ? split(fw) : null, dag: dag || '', c: c[0], cd: c[1], soft: c[2] };
+});
+const LW_ALL = LW.map(x => x.L);
+const lwX = L => LW.find(x => x.L === L);
+const lwShape = x => x.L === 'ש' ? 'שׁ' : ['ב', 'כ', 'פ'].includes(x.L) ? x.L + 'ּ' : x.L;
+const lwSyls = x => (x.L === 'ו' ? ['ָ', 'ִ', 'ֵ'] : ['ָ', 'ִ', 'וּ']).map(v => lwShape(x) + v);
+function lwData() { return P.lw || (P.lw = { f: {}, st: {}, daily: { last: '', streak: 0 } }); }
+function lwStage(x) { const D = lwData(); return D.st[x.L] || (D.st[x.L] = {}); }
+function lwLevel(L) { const f = lwData().f[L]; if (!f || !f.s) return 0; return f.b >= LW_GOLD ? 3 : f.b >= 1 ? 2 : 1; }
+const lwUnlocked = i => i === 0 || !!lwStage(LW[i - 1]).find || !!lwStage(LW[i]).find;
+const lwLearned = () => LW.filter(x => lwStage(x).find);
+const lwGoldCount = () => LW.filter(x => lwLevel(x.L) === 3).length;
+const lwAddDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
+function lwGrade(L, ok, fast) {
+  const D = lwData(), f = D.f[L] || (D.f[L] = { b: 0, d: '', s: 0 }), t = today();
+  f.s++;
+  if (!ok) { f.b = 0; f.d = t; }
+  else if (fast) { if (!f.d || f.d <= t) { f.b = Math.min(5, f.b + 1); f.d = lwAddDays(LW_INT[f.b]); } }
+  else if (!f.d || f.d < t) f.d = t;
+  save();
+}
+function lwWeight(L) { const f = lwData().f[L]; if (!f || !f.s) return 3; return (f.d <= today() ? 3 : .4) * (6 - f.b) / 6 + (f.b === 0 ? 2 : 0); }
+// look-alike letters first, then letters already learned, then any letter
+function lwOpts(L, n = 4) {
+  const x = lwX(L), out = [L], add = c => { if (out.length < n && c && c !== L && !out.includes(c)) out.push(c); };
+  shuffle(x ? x.sim.slice() : []).slice(0, 2).forEach(add);
+  shuffle(lwLearned().map(y => y.L)).forEach(add);
+  shuffle(LW_ALL.slice()).forEach(add);
+  return shuffle(out);
+}
+
+/* ---- pictures ---- */
+const LW_EYE = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + 1}" cy="${y + 1}" r="${r * .55}" fill="#2a2250"/><circle cx="${x + 2.4}" cy="${y - 1.6}" r="${r * .2}" fill="#fff"/>`;
+const lwBuddy = (x, L = x.L) => `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="115" rx="30" ry="5" fill="#000" opacity=".08"/>
+  <path d="M18 72 q-12 4 -13 16 M102 72 q12 4 13 16" stroke="${x.cd}" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <ellipse cx="44" cy="111" rx="11" ry="5" fill="${x.cd}"/><ellipse cx="76" cy="111" rx="11" ry="5" fill="${x.cd}"/>
+  <rect x="16" y="12" width="88" height="98" rx="34" fill="${x.c}"/>
+  ${LW_EYE(45, 36, 9)}${LW_EYE(75, 36, 9)}<ellipse cx="33" cy="50" rx="6" ry="3.6" fill="#fff" opacity=".35"/><ellipse cx="87" cy="50" rx="6" ry="3.6" fill="#fff" opacity=".35"/>
+  <path d="M53 49 Q60 55 67 49" fill="none" stroke="#2a2250" stroke-width="3" stroke-linecap="round"/>
+  <text x="60" y="101" text-anchor="middle" font-size="50" font-weight="800" fill="#fff" font-family="Rubik, Arial, sans-serif">${L}</text></svg>`;
+const lwDraw = L => `<svg class="lw-drawsvg" viewBox="0 0 200 200" aria-hidden="true"><text x="100" y="165" text-anchor="middle" font-size="175" font-weight="800" font-family="Rubik, Arial, sans-serif" class="lw-draw">${L}</text></svg>`;
+const lwWordHTML = (w, last) => last ? `${w.slice(0, -1)}<span class="f">${w.slice(-1)}</span>` : `<span class="f">${w[0]}</span>${w.slice(1)}`;
+const lwCards = (ws, last) => `<div class="lw-words">${ws.map(([w, e], i) => `<button class="lw-word" style="animation-delay:${i * .3}s" data-lw="sayw" data-arg="${w}"><span class="em">${e}</span><span>${lwWordHTML(w, last)}</span></button>`).join('')}</div>`;
+const lwSylHTML = x => `<div class="lw-words">${lwSyls(x).map((s, i) => `<button class="lw-word lw-syl" style="animation-delay:${i * .3}s" data-lw="sayw" data-arg="${s}">${s}</button>`).join('')}</div>`;
+
+/* ---- lessons: built from the letter's data ---- */
+function lwLesson(x) {
+  const [w0, ...ws] = x.w, st = [];
+  st.push({ text: `שלום ${N()}! אני האות ${x.n}. ${g('תסתכלי', 'תסתכל')} איך כותבים אותי.`, vis: lwDraw(x.L) });
+  st.push({ text: `המילה ${w0[0]} מתחילה בצליל שלי. ${g('תגידי', 'תגיד')} איתי: ${w0[0]}!`, vis: lwCards([w0]) });
+  st.push({ text: `עוד מילים שמתחילות בי. ${g('לחצי', 'לחץ')} על מילה כדי לשמוע אותה.`, vis: lwCards(ws) });
+  st.push({ text: `ככה אני נשמעת עם ניקוד. ${g('לחצי', 'לחץ')} על כל אחת כדי לשמוע.`, vis: lwSylHTML(x) });
+  if (x.dag) st.push({ text: x.dag, vis: `<div class="lw-pair"><span>${lwShape(x)}</span><span>${x.L === 'ש' ? 'שׂ' : x.L}</span></div>` });
+  if (x.fin) st.push({ text: `בסוף מילה אני משנה צורה ונראית ככה: ${x.fin}. למשל במילה ${x.finW[0]}.`, vis: lwDraw(x.fin) + lwCards([x.finW], true) });
+  st.push({ text: `${g('מצאי', 'מצא')} את האות ${x.n}!`, ask: { type: 'name', L: x.L } });
+  st.push({ text: `באיזו אות מתחילה המילה ${ws[0][0]}?`, ask: { type: 'start', L: x.L, w: ws[0] } });
+  return st;
+}
+
+/* ---- navigation ---- */
+let LJ = { view: 'world' }, LQ = null, LW_T = [];
+function lwLater(fn, ms) { const q = LQ; LW_T.push(setTimeout(() => { if (LQ === q && q) fn(); }, ms)); }
+function lwStop() { LW_T.forEach(clearTimeout); LW_T = []; LQ = null; try { speechSynthesis.cancel(); } catch (e) {} }
+function lwMsg(html, cls) { const m = $('#lw-msg'); m.className = 'msg' + (cls ? ' ' + cls : ''); m.innerHTML = html || ''; }
+function lwHead(t, chip) { $('#lw-title').textContent = t; const c = $('#lw-chip'); c.hidden = !chip; c.innerHTML = chip || ''; }
+function lwColor(x) {
+  const e = $('#scr-lw'), c = x || { c: '#8e5cf7', cd: '#6237c9', soft: '#ece3ff' };
+  e.style.setProperty('--tc', c.c); e.style.setProperty('--tcd', c.cd); e.style.setProperty('--tsoft', c.soft);
+}
+const lwStation = () => LW[LJ.i];
+function lwBack() {
+  if (LJ.view === 'world') return goHome();
+  if (LJ.view === 'map' || LJ.view === 'station' || LJ.i === undefined) return openLW();
+  return lwOpenStation(LJ.i);
+}
+function openLW() {
+  ac(); lwStop(); LJ = { view: 'world' }; lwColor(null); lwMsg('');
+  const D = lwData(), dl = D.daily, done = dl.last === today(), streak = done || dl.last === yesterday() ? dl.streak : 0;
+  const can = lwLearned().length > 0, nextI = LW.findIndex((x, i) => lwUnlocked(i) && !lwStage(x).find);
+  lwHead('🔤 עולם האותיות', `🔥 ${streak}`);
+  $('#lw-body').innerHTML = `
+    <button class="lw-daily${done ? ' done' : ''}" data-lw="daily" ${can ? '' : 'disabled'}><span class="big">${done ? '✅' : '🔥'}</span>
+      <span><b>${done ? 'האתגר היומי הושלם!' : 'האתגר היומי'}</b><small>${!can ? 'נפתח אחרי שמוצאים את האות הראשונה' : done ? `רצף של ${streak} ${streak === 1 ? 'יום' : 'ימים'}. אפשר לשחק שוב` : '12 שאלות על כל האותיות שלמדת'}</small></span></button>
+    <button class="btn ghost lw-mapbtn" data-lw="map">🗺️ מפת האותיות · <b>${lwGoldCount()}</b> מתוך ${LW.length} בזהב</button>
+    <div class="lw-path">${LW.map((x, i) => lwStopHTML(x, i, i === nextI)).join('')}</div>`;
+  show('scr-lw');
+}
+function lwStopHTML(x, i, next) {
+  const open = lwUnlocked(i), st = lwStage(x), gold = lwLevel(x.L) === 3;
+  const sub = !open ? '🔒 נפתחת אחרי האות הקודמת' : gold ? `👑 ${g('יודעת', 'יודע')} אותה!` : st.find ? 'עוד קצת תרגול לזהב' : 'אות חדשה!';
+  const pips = ['lesson', 'find', 'write', 'start', 'boss'].map(k => `<i class="${st[k] ? 'on' : ''}"></i>`).join('');
+  return `<button class="lw-stop${open ? '' : ' locked'}${next ? ' next' : ''}" style="--tc:${x.c};--tcd:${x.cd}" data-lw="station" data-arg="${i}" ${open ? '' : 'disabled'}>
+    ${gold ? '<span class="crown">👑</span>' : ''}<span class="lw-ani">${lwBuddy(x)}</span>
+    <span><b>האות ${x.n}${x.fin ? ` <span class="lw-fin">${x.fin}</span>` : ''}</b><small>${x.w[0][1]} ${x.w[0][0]}</small><small>${sub}</small><span class="lw-pips">${pips}</span></span></button>`;
+}
+function lwOpenStation(i) {
+  lwStop(); const x = LW[i], st = lwStage(x); LJ = { view: 'station', i }; lwColor(x); lwMsg('');
+  lwHead(`האות ${x.n}`, lwLevel(x.L) === 3 ? '👑' : '');
+  const act = (k, e, t, d, on, done, wide) => `<button class="lw-act${done ? ' done' : ''}${wide ? ' wide' : ''}" data-lw="${k}" ${on ? '' : 'disabled'}><span class="ti">${e}</span><span><b>${t}</b><br><small>${d}</small></span></button>`;
+  const intro = !st.lesson ? `${g('התחילי', 'התחל')} בשיעור, ואז ${g('תמצאי', 'תמצא')} את האות בין האותיות.` : !st.find ? `עכשיו ${g('מצאי', 'מצא')} את האות. זה פותח את האות הבאה!`
+    : lwLevel(x.L) === 3 ? `${g('את מכירה', 'אתה מכיר')} את האות הזאת בעל פה!` : 'כדי לקבל כתר 👑 צריך לזהות את האות מהר, בכמה ימים שונים.';
+  $('#lw-body').innerHTML = `<div class="lw-hero"><div class="lw-ani">${lwBuddy(x)}</div><h2>האות ${x.n} ${x.w[0][1]}</h2><p>${intro}</p></div>
+    <div class="lw-acts">
+      ${act('lesson', '🎬', 'שיעור', 'מכירים את האות', true, st.lesson)}
+      ${act('find', '🔍', 'מצאו את האות', 'בין אותיות דומות', st.lesson || st.find, st.find)}
+      ${act('write', '✏️', 'כותבים', 'עוברים עם האצבע', st.lesson || st.find, st.write)}
+      ${act('start', '🖼️', 'במה זה מתחיל?', 'שומעים ובוחרים', st.lesson || st.find, st.start)}
+      ${act('boss', '👾', 'קרב בוס', 'רק תשובה מהירה פוגעת', st.find, st.boss, true)}
+    </div>`;
+  show('scr-lw');
+}
+function lwOpenMap() {
+  lwStop(); LJ = { view: 'map' }; lwColor(null); lwMsg('');
+  lwHead('🗺️ מפת האותיות', `👑 ${lwGoldCount()}/${LW.length}`);
+  const order = LW.slice().sort((a, b) => a.L.localeCompare(b.L, 'he'));
+  $('#lw-body').innerHTML = `<div class="panel"><div class="lw-map">${order.map(x => `<span class="lw-m lw-l${lwLevel(x.L)}">${x.L}${x.fin ? `<small>${x.fin}</small>` : ''}</span>`).join('')}</div>
+    <div class="lw-legend">${['עוד לא', 'בתרגול', 'מהיר', 'בעל פה'].map((t, i) => `<span><i class="lw-l${i}"></i>${t}</span>`).join('')}</div>
+    <p class="hint">האותיות לפי סדר האלף-בית. אות הופכת לזהב כש${g('מזהים', 'מזהים')} אותה מהר ונכון בכמה ימים שונים. המטרה: כל המפה בזהב!</p></div>`;
+  show('scr-lw');
+}
+
+/* ---- lesson player ---- */
+function lwOpenLesson() {
+  lwStop(); const x = lwStation(); LJ.view = 'lesson'; LJ.steps = lwLesson(x); LJ.step = 0; LQ = { lesson: true }; lwRenderStep();
+}
+function lwRenderStep() {
+  const x = lwStation(), st = LJ.steps[LJ.step], last = LJ.step === LJ.steps.length - 1;
+  lwHead(`🎬 האות ${x.n}`, `${LJ.step + 1}/${LJ.steps.length}`); lwMsg('');
+  let ctl = '', vis = st.vis || '';
+  if (st.ask) {
+    LJ.ans = st.ask.L;
+    vis = st.ask.type === 'start' ? `<div class="lw-q small"><div class="em">${st.ask.w[1]}</div><div class="wd"><span class="hole">?</span>${st.ask.w[0].slice(1)}</div></div>` : '';
+    ctl = `<div class="lw-opts">${lwOpts(x.L).map(o => `<button class="lw-opt" data-lw="lans" data-arg="${o}">${o}</button>`).join('')}</div>`;
+  } else ctl = `<div class="row" style="margin-top:0"><button class="btn ghost small" data-lw="lsay">🔊 שוב</button><button class="btn lw-tbtn" style="flex:1" data-lw="lnext">${last ? 'סיימתי! ✓' : 'הבא ←'}</button></div>`;
+  $('#lw-body').innerHTML = `<div class="lw-lesson"><div class="lw-top"><div class="lw-ani">${lwBuddy(x)}</div><div class="lw-bubble">${st.text}</div></div>
+    ${vis ? `<div class="lw-vis">${vis}</div>` : ''}${ctl}<div class="lw-steps">${LJ.steps.map((_, i) => `<i class="${i <= LJ.step ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  say(st.text);
+}
+function lwNextStep() { if (LJ.step < LJ.steps.length - 1) { LJ.step++; lwRenderStep(); } else lwFinishLesson(); }
+function lwLessonAnswer(btn, v) {
+  if (!LQ || LQ.locked) return;
+  if (v === LJ.ans) {
+    LQ.locked = true; btn.classList.add('ok'); sfx('ok'); const m = pick(okMsgs()); lwMsg(m, 'ok'); say(m); starBurst(btn);
+    const hole = $('.lw-q .hole'); if (hole) hole.textContent = v;
+    lwLater(() => { LQ.locked = false; lwNextStep(); }, 1200);
+  } else { btn.classList.add('bad'); btn.disabled = true; sfx('bad'); lwMsg(g('כמעט! נסי שוב', 'כמעט! נסה שוב'), 'bad'); }
+}
+function lwFinishLesson() {
+  const x = lwStation(); lwStage(x).lesson = true; save(); sfx('win'); confetti();
+  LQ = null; LJ.view = 'result'; LJ.again = lwOpenLesson; lwHead('', ''); lwMsg('');
+  $('#lw-body').innerHTML = `<div class="result-card"><div class="lw-ani result-buddy">${lwBuddy(x)}</div><h2>${g('הכרת', 'הכרת')} את האות ${x.n}!</h2>
+    <p class="rline">עכשיו ${g('תמצאי', 'תמצא')} אותה בין אותיות אחרות.</p>
+    <div class="row"><button class="btn lw-tbtn" style="flex:1" data-lw="find">🔍 למשחק</button><button class="btn ghost" style="flex:1" data-lw="again">🎬 לראות שוב</button></div></div>`;
+  say(`${g('הכרת', 'הכרת')} את האות ${x.n}!`);
+}
+
+/* ---- find the letter: boards of 12, tap every copy of the letter ---- */
+function lwStartFind() {
+  lwStop(); const x = lwStation(); LJ.view = 'play'; lwColor(x);
+  LQ = { kind: 'find', x, board: 0, boards: 6, wrong: 0, gold0: lwLevel(x.L) === 3 };
+  lwNewBoard();
+}
+function lwNewBoard() {
+  const q = LQ, x = q.x, tg = rnd(3, 4), pool = [...x.sim, ...x.sim, ...lwLearned().map(y => y.L).filter(L => L !== x.L), ...shuffle(LW_ALL.filter(L => L !== x.L)).slice(0, 4)];
+  q.cells = shuffle([...Array(tg).fill(x.L), ...Array.from({ length: 12 - tg }, () => pick(pool))]).map(L => ({ L, ok: false }));
+  q.left = tg; q.bw = 0; q.t0 = Date.now(); q.locked = false; q.board++;
+  lwHead('🔍 מצאו את האות', `${q.board}/${q.boards}`); lwMsg('');
+  lwRenderBoard();
+  if (q.board === 1) say(`${g('מצאי', 'מצא')} את כל האותיות ${x.n}`);
+}
+function lwRenderBoard() {
+  const q = LQ;
+  $('#lw-body').innerHTML = `<div class="progress"><div class="bar" style="width:${100 * (q.board - 1) / q.boards}%"></div></div>
+    <div class="lw-target">${g('מצאי', 'מצא')} את כל האותיות <b>${q.x.L}</b><button class="icon-btn" data-lw="saytarget" aria-label="הקראה">🔊</button></div>
+    <div class="lw-grid">${q.cells.map((c, i) => `<button class="lw-cell${c.ok ? ' ok' : ''}" data-lw="cell" data-arg="${i}">${c.L}</button>`).join('')}</div>`;
+}
+function lwTapCell(i, el) {
+  const q = LQ; if (!q || q.kind !== 'find' || q.locked) return; const c = q.cells[i]; if (c.ok) return;
+  if (c.L === q.x.L) {
+    c.ok = true; q.left--; el.classList.add('ok'); sfx('ok'); starBurst(el);
+    if (!q.left) {
+      const tg = q.cells.filter(z => z.L === q.x.L).length;
+      lwGrade(q.x.L, q.bw === 0, Date.now() - q.t0 <= tg * 2500);
+      q.locked = true; lwMsg(pick(okMsgs()), 'ok');
+      lwLater(() => q.board >= q.boards ? lwEnd() : lwNewBoard(), 900);
+    }
+  } else {
+    q.wrong++; q.bw++; el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); sfx('bad');
+    lwMsg(`זו האות ${lwX(c.L) ? lwX(c.L).n : c.L}. ${g('חפשי', 'חפש')} את ${q.x.L}`, 'bad');
+  }
+}
+
+/* ---- tracing: finger over a dotted letter, checked against the letter's shape ---- */
+function lwStartWrite() {
+  lwStop(); const x = lwStation(); LJ.view = 'play'; lwColor(x);
+  LQ = { kind: 'write', x, list: x.fin ? [x.L, x.L, x.fin] : [x.L, x.L, x.L], idx: 0, tries: 0, gold0: lwLevel(x.L) === 3 };
+  lwWriteRound();
+}
+function lwWriteRound() {
+  const q = LQ, L = q.list[q.idx];
+  lwHead('✏️ כותבים', `${q.idx + 1}/${q.list.length}`); lwMsg('');
+  $('#lw-body').innerHTML = `<p class="hint" style="margin:0 0 10px;font-size:17px">${g('עברי', 'עבור')} עם האצבע על הקו המנוקד של ${L === q.x.fin ? 'האות הסופית' : 'האות'} ${L}</p>
+    <div class="lw-trace"><canvas width="300" height="300" id="lw-guide"></canvas><canvas width="300" height="300" id="lw-cv"></canvas></div>
+    <div class="row" style="justify-content:center"><button class="btn ghost small" data-lw="wclear">🧽 מוחקים</button><button class="btn lw-tbtn" style="flex:1;max-width:220px" data-lw="wcheck">✔ סיימתי</button></div>`;
+  const tc = getComputedStyle($('#scr-lw')).getPropertyValue('--tc').trim() || '#8e5cf7', soft = getComputedStyle($('#scr-lw')).getPropertyValue('--tsoft').trim() || '#ece3ff';
+  const paint = () => { const gc = $('#lw-guide'); if (!gc) return; const c = gc.getContext('2d'); c.clearRect(0, 0, 300, 300); lwGlyph(c, L);
+    c.fillStyle = soft; c.fillText(L, c._x, c._y); c.setLineDash([7, 7]); c.lineWidth = 2.5; c.strokeStyle = tc; c.strokeText(L, c._x, c._y); };
+  paint(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+  const cv = $('#lw-cv'), ctx = cv.getContext('2d'); let down = false, last = null;
+  ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 22; ctx.strokeStyle = tc;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 300 / r.height]; };
+  cv.addEventListener('pointerdown', e => { down = true; last = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (er) {} ctx.beginPath(); ctx.arc(last[0], last[1], 11, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); });
+  cv.addEventListener('pointermove', e => { if (!down) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; });
+  const up = () => { down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+}
+// fits the letter's real outline (including letters that go below the line, like ק and ך) into the middle of a 300x300 canvas
+function lwGlyph(c, L) {
+  const fam = 'Rubik, Arial, sans-serif';
+  c.font = `800 200px ${fam}`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  let m = c.measureText(L), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  const size = Math.round(200 * Math.min(220 / (w || 1), 230 / (h || 1)));
+  c.font = `800 ${size}px ${fam}`; m = c.measureText(L);
+  w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight; h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  c._x = 150 - w / 2 + m.actualBoundingBoxLeft; c._y = 150 - h / 2 + m.actualBoundingBoxAscent;
+}
+function lwCheckWrite() {
+  const q = LQ; if (!q || q.kind !== 'write' || q.locked) return;
+  const L = q.list[q.idx], cv = $('#lw-cv'), ink = cv.getContext('2d').getImageData(0, 0, 300, 300).data;
+  const mk = (stroke) => { const m = document.createElement('canvas'); m.width = m.height = 300; const c = m.getContext('2d');
+    lwGlyph(c, L); c.fillStyle = c.strokeStyle = '#000';
+    c.fillText(L, c._x, c._y); if (stroke) { c.lineWidth = stroke; c.lineJoin = 'round'; c.strokeText(L, c._x, c._y); } return c.getImageData(0, 0, 300, 300).data; };
+  const shape = mk(0), near = mk(34);
+  let inShape = 0, covered = 0, inked = 0, outside = 0;
+  for (let y = 2; y < 300; y += 5) for (let x = 2; x < 300; x += 5) {
+    const k = (y * 300 + x) * 4 + 3, has = ink[k] > 0;
+    if (shape[k] > 0) { inShape++; if (has) covered++; }
+    if (has) { inked++; if (!near[k]) outside++; }
+  }
+  const cov = inShape ? covered / inShape : 0, out = inked ? outside / inked : 1;
+  if (inked < 12) { lwMsg(`${g('עברי', 'עבור')} עם האצבע על האות`, 'hint'); return; }
+  if (cov >= .5 && out <= .3) {
+    q.locked = true; sfx('ok'); starBurst(cv); lwMsg(pick(okMsgs()), 'ok');
+    lwLater(() => { q.locked = false; q.idx++; if (q.idx >= q.list.length) lwEnd(); else lwWriteRound(); }, 1100);
+  } else {
+    q.tries++; sfx('bad');
+    lwMsg(cov < .5 ? `עוד קצת! ${g('עברי', 'עבור')} על כל הקווים של האות` : `יצא קצת מחוץ לקווים. ${g('נסי', 'נסה')} שוב`, 'hint');
+    lwLater(() => cv.getContext('2d').clearRect(0, 0, 300, 300), 900);
+  }
+}
+
+/* ---- question rounds: what does it start with / boss / daily ---- */
+function lwQ(L, type) {
+  const x = lwX(L);
+  return type === 'name' ? { type, L } : { type: 'start', L, w: pick(x.w) };
+}
+function lwStartQ(kind) {
+  lwStop(); const x = kind === 'daily' ? null : lwStation(); LJ.view = 'play';
+  const q = LQ = { kind, x, idx: 0, ok: 0, fast: 0, hist: [], gold0: x ? lwLevel(x.L) === 3 : false };
+  const learned = lwLearned().map(y => y.L).filter(L => !x || L !== x.L);
+  if (kind === 'start') { q.n = q.n0 = 8; q.queue = Array.from({ length: 8 }, (_, i) => lwQ(i < 6 || !learned.length ? x.L : pick(learned), 'start')); }
+  else if (kind === 'daily') {
+    const all = lwLearned().map(y => y.L); q.n = q.n0 = 12;
+    q.queue = Array.from({ length: 12 }, () => lwQ(wpick(all, all.map(lwWeight)), Math.random() < .5 ? 'name' : 'start'));
+  } else { q.hp = q.max = 8; q.hearts = 3; q.learned = learned; }
+  lwColor(x || { c: '#ff9f43', cd: '#de7a12', soft: '#ffeedc' });
+  lwNextQ();
+}
+function lwNextQ() {
+  const q = LQ; lwMsg('');
+  if (q.kind === 'boss' ? (q.hp <= 0 || q.hearts <= 0) : q.idx >= q.n) return lwEnd();
+  const cur = q.kind === 'boss' ? lwQ(Math.random() < .6 || !q.learned.length ? q.x.L : pick(q.learned), Math.random() < .5 ? 'name' : 'start') : q.queue[q.idx];
+  q.idx++; q.cur = cur; q.locked = false; q.t0 = Date.now();
+  const timed = q.kind !== 'start', lim = cur.type === 'name' ? 4000 : 5000; q.limit = lim;
+  const titles = { start: '🖼️ במה זה מתחיל?', boss: '👾 קרב בוס', daily: '🔥 האתגר היומי' };
+  lwHead(titles[q.kind], q.kind === 'boss' ? '❤️'.repeat(q.hearts) + '🤍'.repeat(3 - q.hearts) : `${q.idx}/${q.n}`);
+  const top = q.kind === 'boss'
+    ? `<div class="lw-boss"><div class="lw-mon" id="lw-mon">${lwMonster(q.x.cd)}</div><div style="flex:1"><b>מפלצון האותיות</b><div class="meter"><div id="lw-hp" style="width:${100 * q.hp / q.max}%"></div></div></div></div>`
+    : `<div class="progress"><div class="bar" style="width:${100 * (q.idx - 1) / q.n}%"></div></div>`;
+  const card = cur.type === 'name'
+    ? `<div class="lw-q"><button class="icon-btn lw-sayq" data-lw="sayq" aria-label="הקראה">🔊</button><div class="em">👂</div><div class="wd" style="font-size:26px">${g('איפה', 'איפה')} האות ${lwX(cur.L).n}?</div>${timed ? lwBar(lim) : ''}</div>`
+    : `<div class="lw-q"><button class="icon-btn lw-sayq" data-lw="sayq" aria-label="הקראה">🔊</button><div class="em">${cur.w[1]}</div><div class="wd"><span class="hole">?</span>${cur.w[0].slice(1)}</div>${timed ? lwBar(lim) : ''}</div>`;
+  $('#lw-body').innerHTML = `${top}${card}<div class="lw-opts">${lwOpts(cur.L).map(o => `<button class="lw-opt" data-lw="qans" data-arg="${o}">${o}</button>`).join('')}</div>`;
+  lwSayQ();
+}
+const lwBar = ms => `<div class="lw-tbar"><div style="animation-duration:${ms}ms"></div></div>`;
+function lwSayQ() { const q = LQ; if (!q || !q.cur) return; say(q.cur.type === 'name' ? `איפה האות ${lwX(q.cur.L).n}?` : `באיזו אות מתחילה המילה ${q.cur.w[0]}?`, true); }
+function lwAnswer(btn, v) {
+  const q = LQ; if (!q || q.locked || !q.cur) return; q.locked = true;
+  const ok = v === q.cur.L, fast = ok && Date.now() - q.t0 <= q.limit, counts = q.kind === 'boss' || q.idx <= q.n0;
+  const bar = $('.lw-tbar div'); if (bar) bar.style.animationPlayState = 'paused';
+  lwGrade(q.cur.L, ok, fast);
+  document.querySelectorAll('.lw-opt').forEach(b => { b.disabled = true; if (b.dataset.arg === q.cur.L) b.classList.add('ok'); });
+  const hole = $('.lw-q .hole'); if (hole) hole.textContent = q.cur.L;
+  if (ok) {
+    sfx('ok'); starBurst(btn); if (counts) { q.ok++; if (fast) q.fast++; }
+    if (q.kind === 'boss') {
+      if (fast) { q.hp--; const m = $('#lw-mon'); m.classList.remove('hit'); void m.offsetWidth; m.classList.add(q.hp <= 0 ? 'dead' : 'hit'); $('#lw-hp').style.width = (100 * q.hp / q.max) + '%'; lwMsg(pick(['💥 פגיעה!', '⚡ בזק!', '💥 בום!']), 'ok'); }
+      else lwMsg('נכון! אבל רק תשובה מהירה פוגעת 💨', 'hint');
+    } else lwMsg(pick(okMsgs()), 'ok');
+    return lwLater(lwNextQ, 1000);
+  }
+  btn.classList.add('bad'); sfx('bad');
+  const x = lwX(q.cur.L), full = q.cur.type === 'name' ? `זו האות ${x.n}` : `${q.cur.w[0]} מתחילה באות ${x.n}`;
+  lwMsg(full, 'bad'); say(full);
+  if (q.kind === 'boss') { q.hearts--; const m = $('#lw-mon'); m.classList.remove('atk'); void m.offsetWidth; m.classList.add('atk'); lwHead('👾 קרב בוס', '❤️'.repeat(q.hearts) + '🤍'.repeat(3 - q.hearts)); }
+  else if (q.n < q.n0 + 4) { q.queue.push(q.cur); q.n++; }
+  lwLater(lwNextQ, 2200);
+}
+const lwMonster = c => `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="30" ry="5" fill="#000" opacity=".08"/>
+  <path d="M38 34 L28 10 L50 28 Z" fill="#fff3e0"/><path d="M82 34 L92 10 L70 28 Z" fill="#fff3e0"/>
+  <path d="M20 100 Q8 52 40 30 Q60 18 80 30 Q112 52 100 100 Q90 110 80 100 Q70 112 60 100 Q50 112 40 100 Q30 110 20 100 Z" fill="${c}"/>
+  <circle cx="60" cy="58" r="17" fill="#fff"/><circle cx="62" cy="60" r="8.5" fill="#2a2250"/><circle cx="65" cy="56" r="3" fill="#fff"/>
+  <path d="M42 38 L78 44" stroke="#2a2250" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 82 Q60 96 80 82 Z" fill="#fff" stroke="#2a2250" stroke-width="3" stroke-linejoin="round"/></svg>`;
+
+/* ---- end of any activity ---- */
+function lwEnd() {
+  const q = LQ, x = q.x, st = x ? lwStage(x) : null, D = lwData(), nextX = x ? LW[LW.indexOf(x) + 1] : null;
+  let title = '', line = '', extra = '', pass = true;
+  if (q.kind === 'find') {
+    pass = q.wrong <= 3; line = `טעויות: <b>${q.wrong}</b>`;
+    if (pass) { const first = !st.find; st.find = true; title = `${g('מצאת', 'מצאת')} את כל האותיות ${x.L}!`; if (first && nextX) extra = `<div class="lw-reward">🎉 אות חדשה נפתחה: ${nextX.n} ${nextX.L}</div>`; }
+    else { title = 'עוד סיבוב קטן'; extra = `<div class="lw-reward">כדי להתקדם צריך עד 3 טעויות. ${g('תסתכלי', 'תסתכל')} טוב על הצורה של ${x.L}</div>`; }
+  } else if (q.kind === 'write') { st.write = true; title = `${g('כתבת', 'כתבת')} את האות ${x.n}!`; line = 'כל הכבוד על הכתיבה'; }
+  else if (q.kind === 'start') { pass = q.ok >= 6; if (pass) st.start = true; title = pass ? 'שמיעה מצוינת!' : 'עוד קצת תרגול'; line = `נכון: <b>${q.ok}</b> מתוך <b>${q.n0}</b>`; }
+  else if (q.kind === 'boss') {
+    pass = q.hp <= 0; line = `פגיעות: <b>${q.max - Math.max(0, q.hp)}</b> מתוך <b>${q.max}</b>`;
+    if (pass) { st.boss = true; title = 'ניצחת את המפלצון!'; } else { title = 'המפלצון ברח הפעם'; extra = '<div class="lw-reward">כל תשובה מהירה פוגעת בו. עוד ניסיון?</div>'; }
+  } else {
+    const dl = D.daily; if (dl.last !== today()) { dl.streak = dl.last === yesterday() ? dl.streak + 1 : 1; dl.last = today(); }
+    title = `🔥 רצף של ${dl.streak} ${dl.streak === 1 ? 'יום' : 'ימים'}!`; line = `נכון: <b>${q.ok}</b>, מתוכן מהירות: <b>${q.fast}</b>`;
+  }
+  if (x && !q.gold0 && lwLevel(x.L) === 3) extra = `<div class="lw-reward gold">👑 ${g('את מכירה', 'אתה מכיר')} את האות ${x.n} בעל פה!</div>` + extra;
+  save(); LW_T.forEach(clearTimeout); LW_T = []; LQ = null;
+  if (pass) { sfx('win'); confetti(); }
+  LJ.view = 'result'; LJ.again = { find: lwStartFind, write: lwStartWrite }[q.kind] || (() => lwStartQ(q.kind));
+  lwHead('', ''); lwMsg('');
+  $('#lw-body').innerHTML = `<div class="result-card"><div class="lw-ani result-buddy">${lwBuddy(x || LW[0])}</div><h2>${title}</h2><p class="rline">${line}</p>${extra}
+    <div class="row"><button class="btn lw-tbtn" style="flex:1" data-lw="again">🔁 עוד פעם</button><button class="btn ghost" style="flex:1" data-lw="back">${x ? 'לאות' : 'לעולם האותיות'}</button></div></div>`;
+  say(title);
+}
+
+function lwAct(a, arg, el) {
+  ac();
+  switch (a) {
+    case 'station': sfx('tap'); return lwOpenStation(+arg);
+    case 'map': sfx('tap'); return lwOpenMap();
+    case 'daily': return lwStartQ('daily');
+    case 'lesson': sfx('tap'); return lwOpenLesson();
+    case 'find': return lwStartFind();
+    case 'write': return lwStartWrite();
+    case 'start': case 'boss': return lwStartQ(a);
+    case 'lnext': sfx('tap'); return lwNextStep();
+    case 'lsay': return say(LJ.steps[LJ.step].text, true);
+    case 'lans': return lwLessonAnswer(el, arg);
+    case 'sayw': return say(arg, true);
+    case 'saytarget': return LQ && LQ.x && say(`${g('מצאי', 'מצא')} את כל האותיות ${LQ.x.n}`, true);
+    case 'cell': return lwTapCell(+arg, el);
+    case 'wclear': { const cv = $('#lw-cv'); if (cv) cv.getContext('2d').clearRect(0, 0, 300, 300); lwMsg(''); return; }
+    case 'wcheck': return lwCheckWrite();
+    case 'sayq': return lwSayQ();
+    case 'qans': return lwAnswer(el, arg);
+    case 'again': return LJ.again && LJ.again();
+    case 'back': return lwBack();
+  }
+}
+
 /* ==================================================
    Events
    ================================================== */
@@ -1531,6 +2043,8 @@ document.addEventListener('click', e => {
   if (el.dataset.kid) return switchKid(el.dataset.kid);
   if (el.hasAttribute('data-newkid')) return openSetup();
   if (el.dataset.grade) { P.grade = +el.dataset.grade; save(); sfx('tap'); return renderHome(); }
+  if (el.dataset.lw) return lwAct(el.dataset.lw, el.dataset.arg, el);
+  if (el.dataset.act === 'lworld') return openLW();
   if (el.dataset.mode) return startMode(el.dataset.mode);
   if (el.dataset.k !== undefined) return typeKey(el.dataset.k);
   if (el.dataset.opt !== undefined) return answerPick(el, el.dataset.opt);
@@ -1566,6 +2080,7 @@ document.addEventListener('click', e => {
   if (el.hasAttribute('data-home')) return goHome();
   switch (el.id) {
     case 'g-back': return goHome();
+    case 'lw-back': sfx('tap'); return lwBack();
     case 'go-heroes': return renderHeroes();
     case 'go-players': return renderPlayers();
     case 'go-parent': return openParent();
@@ -1590,6 +2105,7 @@ document.addEventListener('click', e => {
   }
 });
 function goHome() {
+  lwStop();
   if (R && R.timer) clearInterval(R.timer);
   R = null;
   try { speechSynthesis.cancel(); } catch (e) {}
