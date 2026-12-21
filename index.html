@@ -410,6 +410,32 @@
   .lw-reward{background:linear-gradient(160deg,#fff6d6,#ffe9f3); border-radius:22px; padding:14px; margin:14px 0 0; font-weight:800; font-size:18px}
   .lw-reward.gold{background:linear-gradient(160deg,#fff3b0,#ffd23f); font-size:20px}
 
+  /* spelling traps track */
+  .lw-tabs{display:flex; gap:6px; background:#fff; border-radius:999px; padding:5px; box-shadow:0 4px 0 var(--line); margin:0 0 14px}
+  .lw-tabs button{flex:1; border:none; background:transparent; border-radius:999px; padding:10px 6px; font:inherit; font-size:16px; font-weight:800; color:var(--ink); opacity:.65}
+  .lw-tabs button.on{background:var(--tc,#8e5cf7); color:#fff; opacity:1; box-shadow:0 3px 0 var(--tcd,#6237c9)}
+  .sp-meter{max-width:240px; margin:10px auto 0}
+  .sp-meter div{background:linear-gradient(90deg,#ffd43b,#f59f00)}
+  .lw-q .hole.fill{border-bottom-style:solid}
+  .sp-ex .hole{display:inline; border:none; color:var(--tc); text-decoration:underline 3px; text-underline-offset:6px}
+  .sp-sent{font-size:19px; font-weight:600; margin-top:8px; line-height:1.5; opacity:.85}
+  .sp-sent .blank{display:inline-block; min-width:70px; border-bottom:3px solid var(--tc); margin:0 4px}
+  .sp-sent .blank.fill{min-width:0; color:var(--tcd); font-weight:800}
+  .sp-ask{font-size:26px; opacity:.8}
+  .sp-right{color:var(--tcd)}
+  .sp-wopts{grid-template-columns:1fr}
+  .lw-opt.sp-wopt{min-height:70px; font-size:clamp(30px,9vw,40px)}
+  .sp-hunt{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+  .sp-card{border:none; background:#fff; border-radius:20px; min-height:110px; padding:10px; box-shadow:0 5px 0 var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font:inherit; color:var(--ink)}
+  .sp-card .em{font-size:30px}
+  .sp-card .wd{font-size:clamp(24px,7vw,32px); font-weight:800}
+  .sp-card .wd s{opacity:.5; font-size:.7em}
+  .sp-card.ok{background:#d3f9d8; box-shadow:0 5px 0 #2f9e44}
+  .sp-card.bad{animation:shake .4s; opacity:.55}
+  .sp-card:disabled{color:var(--ink)}
+  .lw-target.sp-tg{display:block; text-align:center}
+  .lw-target.sp-tg b{font-size:inherit; color:var(--tcd); display:inline; line-height:inherit; background:none; padding:0; box-shadow:none}
+
   @media (max-width:420px){
     .key{height:50px; font-size:22px; border-radius:11px}
     .kb-row{gap:4px}
@@ -1048,7 +1074,7 @@ function renderHome() {
   $('#tiles').innerHTML = Object.entries(MODES).filter(([, m]) => !m.hide).map(([k, m]) => {
     const badge = k === 'mist' && nm ? `<span class="badge">${nm}</span>` : '';
     return `<button class="tile t-${k}" data-mode="${k}">${badge}<span class="ti">${m.e}</span><b>${V(m.t)}</b><small>${V(m.d)}</small></button>`;
-  }).join('') + `<button class="tile t-lw" data-act="lworld"><span class="ti">🔤</span><b>עולם האותיות</b><small>אות אחרי אות, עם משחקים</small></button>`
+  }).join('') + `<button class="tile t-lw" data-act="lworld"><span class="ti">🔤</span><b>עולם האותיות</b><small>אותיות ומלכודות כתיב</small></button>`
     + `<button class="tile t-lists" data-act="lists"><span class="ti">📋</span><b>רשימות למבחן</b><small>${nl ? (nl === 1 ? 'רשימה אחת' : nl + ' רשימות') : g('בוחרים מילים ונבחנים', 'בוחרים מילים ונבחנים')}</small></button>`;
   const owned = Object.keys(P.chars.owned).length, locked = CHARS.length - owned;
   $('#heroes-buddy').innerHTML = charSVG(charById(CHARS.find(c => !P.chars.owned[c.id]) ? 'kochavit' : P.chars.buddy), 'base', !!CHARS.find(c => !P.chars.owned[c.id]));
@@ -1729,16 +1755,18 @@ function lwColor(x) {
 }
 const lwStation = () => LW[LJ.i];
 function lwBack() {
+  if (LJ.sp) return spBack();
   if (LJ.view === 'world') return goHome();
   if (LJ.view === 'map' || LJ.view === 'station' || LJ.i === undefined) return openLW();
   return lwOpenStation(LJ.i);
 }
 function openLW() {
+  if (lwTrack() === 'sp') return openSP();
   ac(); lwStop(); LJ = { view: 'world' }; lwColor(null); lwMsg('');
   const D = lwData(), dl = D.daily, done = dl.last === today(), streak = done || dl.last === yesterday() ? dl.streak : 0;
   const can = lwLearned().length > 0, nextI = LW.findIndex((x, i) => lwUnlocked(i) && !lwStage(x).find);
   lwHead('🔤 עולם האותיות', `🔥 ${streak}`);
-  $('#lw-body').innerHTML = `
+  $('#lw-body').innerHTML = `${lwTabs('lw')}
     <button class="lw-daily${done ? ' done' : ''}" data-lw="daily" ${can ? '' : 'disabled'}><span class="big">${done ? '✅' : '🔥'}</span>
       <span><b>${done ? 'האתגר היומי הושלם!' : 'האתגר היומי'}</b><small>${!can ? 'נפתח אחרי שמוצאים את האות הראשונה' : done ? `רצף של ${streak} ${streak === 1 ? 'יום' : 'ימים'}. אפשר לשחק שוב` : '12 שאלות על כל האותיות שלמדת'}</small></span></button>
     <button class="btn ghost lw-mapbtn" data-lw="map">🗺️ מפת האותיות · <b>${lwGoldCount()}</b> מתוך ${LW.length} בזהב</button>
@@ -2002,6 +2030,7 @@ function lwEnd() {
 
 function lwAct(a, arg, el) {
   ac();
+  if (a.startsWith('sp_')) return spAct(a, arg, el);
   switch (a) {
     case 'station': sfx('tap'); return lwOpenStation(+arg);
     case 'map': sfx('tap'); return lwOpenMap();
@@ -2022,6 +2051,348 @@ function lwAct(a, arg, el) {
     case 'qans': return lwAnswer(el, arg);
     case 'again': return LJ.again && LJ.again();
     case 'back': return lwBack();
+  }
+}
+
+/* ==================================================
+   Spelling traps world (מלכודות כתיב): second track of the letters world.
+   One station per kind of trap. Words come from the word bank (words.js), by the trap's category (catOf).
+   Same spaced repetition as the letters: a word turns gold after fast correct answers on 3+ different days.
+   ================================================== */
+const SP_INT = [0, 1, 2, 4, 7, 14], SP_GOLD = 3, SP_CROWN = 12;
+// id, the label on the character, title, the categories it covers, color, lesson texts (a function, for the gender), a short tip shown after a mistake
+const SP = [
+  { id: 'tt', lab: 'ט ת', t: 'ט או ת?', cats: ['ט/ת'], ci: 0,
+    tip: 'ט ות נשמעות אותו דבר. זוכרים את המילה ואת המשפחה שלה.',
+    rules: () => ['ט ו־ת נשמעות בדיוק אותו דבר. האוזן לא עוזרת כאן, צריך לזכור איך המילה נראית.',
+      'טריק ראשון: משפחת מילים. מילים מאותה משפחה נכתבות עם אותה אות. טיול, טיילנו, מטייל, כולן עם ט.',
+      'טריק שני: בסוף מילים של נקבה ושל רבות, כמו מכונית, בנות ושולחנות, כמעט תמיד יש ת.'] },
+  { id: 'ae', lab: 'א ע', t: 'א או ע?', cats: ['א/ע'], ci: 1,
+    tip: 'א וע כמעט לא נשמעות. משפחת המילים עוזרת לזכור.',
+    rules: () => ['א ו־ע כמעט לא נשמעות כשמדברים מהר. לכן קל להתבלבל ביניהן.',
+      'טריק: משפחת מילים. עוגה, עוגות, עוגייה, כולן עם ע. אוכל, אכלנו, מאכל, כולן עם א.',
+      'עוד דבר: אני, אתה, את, אנחנו, אתם, כל המילים האלה מתחילות ב־א.'] },
+  { id: 'kh', lab: 'כ ח', t: 'כ או ח?', cats: ['ח/כ'], ci: 2,
+    tip: 'כ בלי נקודה נשמעת כמו ח. אם במילה קרובה שומעים כּ חזקה, זו כ.',
+    rules: () => ['כ בלי נקודה נשמעת בדיוק כמו ח. לכן מילים כמו חתול וכתב מבלבלות.',
+      'טריק: אם במילה מאותה משפחה שומעים כּ חזקה, זו כ. מכתב וכותב, ב־כותב שומעים כּ, אז גם במכתב כותבים כ.',
+      'בסוף מילה: ך סופית כמו מלך ודרך. אבל כשבסוף שומעים אַח, כמו תפוח, רוח ופתוח, כותבים ח.'] },
+  { id: 'ss', lab: 'ס ש', t: 'ס או שׂ?', cats: ['ס/ש'], ci: 3,
+    tip: 'שׂ עם נקודה משמאל נשמעת כמו ס. את המילים עם שׂ זוכרים בעל פה.',
+    rules: () => ['לשׁ יש שני צלילים. עם נקודה מימין, שׁ, כמו שמש. עם נקודה משמאל, שׂ, והיא נשמעת בדיוק כמו ס.',
+      'רוב המילים עם הצליל ס כתובות עם ס. אבל יש מילים עם שׂ שכדאי לזכור: שמחה, שמלה, שדה, שער, עשר.',
+      'טריק: משפחת מילים. שמח, שמחה, משמח, כולן עם ש.'] },
+  { id: 'qk', lab: 'ק כ', t: 'ק או כּ?', cats: ['כ/ק'], ci: 4,
+    tip: 'כּ משתנה לפעמים לח במילה קרובה. ק לא משתנה אף פעם.',
+    rules: () => ['ק ו־כּ עם נקודה נשמעות אותו דבר. כמו בקוף ובכלב.',
+      'טריק: כ יכולה להפוך לח במילה מאותה משפחה. כותב ומכתב. ק לא משתנה אף פעם: קופץ, קפצתי, קפיצה.',
+      'בסוף מילה: אם שומעים ח בסוף, כמו במלך, זו ך. אם שומעים ק בסוף, כמו בשוק, זו ק.'] },
+  { id: 'bv', lab: 'ב ו', t: 'ב או ו?', cats: ['ב/ו'], ci: 5,
+    tip: 'ב בלי נקודה נשמעת כמו ו. אם במילה קרובה שומעים בּ, זו ב.',
+    rules: () => ['ב בלי נקודה נשמעת בדיוק כמו ו. כמו בסוף המילה כוכב.',
+      'טריק: משפחת מילים. אם במילה קרובה שומעים בּ חזקה, זו ב. שבר ושבור, דיבר ודברים.',
+      'באמצע מילה, הצליל ו הוא הרבה פעמים ב. כמו גבינה, חבר ושבוע.'] },
+  { id: 'fin', lab: 'ך ם', t: 'אותיות סופיות', cats: ['final'], ci: 6,
+    tip: 'כ מ נ פ צ משנות צורה רק בסוף המילה: ך ם ן ף ץ.',
+    rules: () => ['לחמש אותיות יש צורה מיוחדת בסוף מילה: כ הופכת ל־ך, מ ל־ם, נ ל־ן, פ ל־ף, צ ל־ץ.',
+      'כדי לזכור אותן אומרים: כְּמַנְפֵּץ. כ, מ, נ, פ, צ.',
+      'הצורה הסופית באה רק באות האחרונה. באמצע המילה תמיד כותבים את הצורה הרגילה: גן, אבל גנים.'] },
+  { id: 'ah', lab: 'ה א', t: 'ה או א בסוף?', cats: ['א/ה'], ci: 7,
+    tip: 'בסוף מילה, הצליל אָ נכתב כמעט תמיד עם ה. רק מעט מילים נגמרות ב־א.',
+    rules: () => ['בסוף מילה שומעים אָ, אבל לא שומעים אם כתוב ה או א.',
+      'ברוב המילים כותבים ה: ילדה, מורה, גלידה. כמעט כל מילה של נקבה נגמרת ב־ה.',
+      'יש מעט מילים שנגמרות ב־א, וזוכרים אותן בעל פה: אבא, אמא, סבא, מלא, נורא.'] },
+  { id: 'pl', lab: 'ו י', t: 'כתיב מלא', cats: ['plene'], ci: 0,
+    tip: 'בלי ניקוד מוסיפים ו לצליל או ולצליל אוּ, ו־י לצליל אִי.',
+    rules: () => ['כשכותבים בלי ניקוד, מוסיפים אותיות כדי שיהיה קל לקרוא.',
+      'כששומעים או או אוּ, מוסיפים ו: שֻׁלְחָן נכתב שולחן. כששומעים אִי, מוסיפים י: סִפּוּר נכתב סיפור.',
+      'ויש גם א שקטה שלא שומעים בכלל, כמו בראש ובראשון. אותה זוכרים בעל פה.'] },
+  { id: 'dbl', lab: 'וו', t: 'ו או י כפולה', cats: ['double'], ci: 1,
+    tip: 'כשו נשמעת וְ באמצע המילה כותבים וו. כשי נשמעת יְ באמצע המילה כותבים יי.',
+    rules: () => ['לפעמים כותבים ו או י פעמיים באמצע המילה.',
+      'כשו נשמעת וְ, כמו בתחילת ורד, ובאה באמצע המילה, כותבים וו: תקווה, מצווה.',
+      'כשי נשמעת יְ באמצע המילה, כותבים יי: עניין, ביישן. בתחילת מילה ובסופה, אות אחת מספיקה.'] }
+].map(s => { const c = LW_COL[s.ci]; return { ...s, c: c[0], cd: c[1], soft: c[2] }; });
+
+/* ---- the words of each station ---- */
+const SP_POOL = {};
+function spPool(s) {
+  const key = s.id + ':' + P.grade;
+  if (SP_POOL[key]) return SP_POOL[key];
+  const all = [];
+  Object.values(BY).forEach(w => w.traps.forEach((tr, ti) => { if (s.cats.includes(tr.cat)) all.push({ w, ti, k: w.word + '#' + ti }); }));
+  // the player's grade and below first; younger children get only their grades when there are enough words
+  const mine = all.filter(it => it.w.g <= Math.max(P.grade, 2));
+  return SP_POOL[key] = mine.length >= 16 ? mine : all.slice().sort((a, b) => a.w.g - b.w.g).slice(0, Math.max(16, mine.length));
+}
+function spData() { return P.sp || (P.sp = { f: {}, st: {}, daily: { last: '', streak: 0 } }); }
+function spStage(s) { const D = spData(); return D.st[s.id] || (D.st[s.id] = {}); }
+function spLevel(k) { const f = spData().f[k]; if (!f || !f.s) return 0; return f.b >= SP_GOLD ? 3 : f.b >= 1 ? 2 : 1; }
+const spGoldIn = s => spPool(s).filter(it => spLevel(it.k) === 3).length;
+const spNeed = s => Math.min(SP_CROWN, spPool(s).length);
+const spCrown = s => spGoldIn(s) >= spNeed(s);
+const spUnlocked = i => i === 0 || !!spStage(SP[i - 1]).prac || !!spStage(SP[i]).prac;
+const spDone = () => SP.filter(s => spStage(s).prac);
+function spGrade(k, ok, fast) {
+  const D = spData(), f = D.f[k] || (D.f[k] = { b: 0, d: '', s: 0 }), t = today();
+  f.s++;
+  if (!ok) { f.b = 0; f.d = t; }
+  else if (fast) { if (!f.d || f.d <= t) { f.b = Math.min(5, f.b + 1); f.d = lwAddDays(SP_INT[f.b]); } }
+  else if (!f.d || f.d < t) f.d = t;
+  save();
+}
+function spWeight(it) { const f = spData().f[it.k]; if (!f || !f.s) return 3; return (f.d <= today() ? 3 : .4) * (6 - f.b) / 6 + (f.b === 0 ? 2 : 0); }
+// n different items, the ones due first
+function spPick(pool, n) {
+  const out = [], left = pool.slice();
+  while (out.length < n && left.length) { const it = wpick(left, left.map(spWeight)); out.push(it); left.splice(left.indexOf(it), 1); }
+  while (out.length < n && pool.length) out.push(pick(pool));
+  return out;
+}
+const spTrap = it => it.w.traps[it.ti];
+const spStation = it => SP.find(s => s.cats.includes(spTrap(it).cat));
+const spBuddy = s => lwBuddy(s, '').replace('</svg>', `<text x="60" y="96" text-anchor="middle" font-size="${s.lab.length > 3 ? 27 : 34}" font-weight="800" fill="#fff" font-family="Rubik, Arial, sans-serif">${s.lab}</text></svg>`);
+// the word with the trap spot as a hole (other traps already right)
+function spHoleHTML(it, fill) {
+  const tr = spTrap(it);
+  return it.w.toks.map((t, i) => t.lit !== undefined ? esc(t.lit) : i === tr.i ? `<span class="hole${fill !== undefined ? ' fill' : ''}">${fill !== undefined ? esc(fill) || '·' : '?'}</span>` : esc(t.alts[0])).join('');
+}
+// a trap where a letter is missing or doubled is asked as whole words, the others as letters
+const spWhole = it => { const a = spTrap(it).alts; return a.includes('') || a.some(x => x.length > 1); };
+function spOpts(it) {
+  const tr = spTrap(it);
+  return shuffle(tr.alts.map(a => ({ v: a, label: spWhole(it) ? buildWith(it.w, { [tr.i]: a }) : a })));
+}
+
+/* ---- world ---- */
+const lwTrack = () => P.lwTrack || (P.grade <= 2 ? 'lw' : 'sp');
+const lwTabs = on => `<div class="lw-tabs"><button class="${on === 'lw' ? 'on' : ''}" data-lw="sp_track" data-arg="lw">🔤 מכירים אותיות</button><button class="${on === 'sp' ? 'on' : ''}" data-lw="sp_track" data-arg="sp">✍️ מלכודות כתיב</button></div>`;
+function openSP() {
+  ac(); lwStop(); LJ = { view: 'world', sp: true }; lwColor(null); lwMsg('');
+  const D = spData(), dl = D.daily, done = dl.last === today(), streak = done || dl.last === yesterday() ? dl.streak : 0;
+  const can = spDone().length > 0, nextI = SP.findIndex((s, i) => spUnlocked(i) && !spStage(s).prac);
+  lwHead('✍️ מלכודות כתיב', `🔥 ${streak}`);
+  $('#lw-body').innerHTML = `${lwTabs('sp')}
+    <button class="lw-daily${done ? ' done' : ''}" data-lw="sp_daily" ${can ? '' : 'disabled'}><span class="big">${done ? '✅' : '🔥'}</span>
+      <span><b>${done ? 'האתגר היומי הושלם!' : 'האתגר היומי'}</b><small>${!can ? 'נפתח אחרי התרגול של התחנה הראשונה' : done ? `רצף של ${streak} ${streak === 1 ? 'יום' : 'ימים'}. אפשר לשחק שוב` : '12 מילים מכל התחנות שעברת'}</small></span></button>
+    <div class="lw-path">${SP.map((s, i) => spStopHTML(s, i, i === nextI)).join('')}</div>`;
+  show('scr-lw');
+}
+function spStopHTML(s, i, next) {
+  const open = spUnlocked(i), st = spStage(s), crown = spCrown(s), gold = spGoldIn(s), need = spNeed(s);
+  const sub = !open ? '🔒 נפתחת אחרי התחנה הקודמת' : crown ? `👑 ${g('יודעת', 'יודע')} את המלכודת!` : st.prac ? `${gold}/${need} מילים בזהב` : 'תחנה חדשה!';
+  const pips = ['lesson', 'prac', 'hunt', 'boss'].map(k => `<i class="${st[k] ? 'on' : ''}"></i>`).join('');
+  return `<button class="lw-stop${open ? '' : ' locked'}${next ? ' next' : ''}" style="--tc:${s.c};--tcd:${s.cd}" data-lw="sp_station" data-arg="${i}" ${open ? '' : 'disabled'}>
+    ${crown ? '<span class="crown">👑</span>' : ''}<span class="lw-ani">${spBuddy(s)}</span>
+    <span><b>${s.t}</b><small>${sub}</small><span class="lw-pips">${pips}</span></span></button>`;
+}
+function spOpenStation(i) {
+  lwStop(); const s = SP[i], st = spStage(s); LJ = { view: 'station', sp: true, i }; lwColor(s); lwMsg('');
+  lwHead(s.t, spCrown(s) ? '👑' : '');
+  const act = (k, e, t, d, on, done, wide) => `<button class="lw-act${done ? ' done' : ''}${wide ? ' wide' : ''}" data-lw="sp_${k}" ${on ? '' : 'disabled'}><span class="ti">${e}</span><span><b>${t}</b><br><small>${d}</small></span></button>`;
+  const gold = spGoldIn(s), need = spNeed(s);
+  const intro = !st.lesson ? `${g('התחילי', 'התחל')} בשיעור, שם יש את הטריק.` : !st.prac ? `עכשיו ${g('תתרגלי', 'תתרגל')}. זה פותח את התחנה הבאה!`
+    : spCrown(s) ? `${g('את מכירה', 'אתה מכיר')} את המלכודת הזאת בעל פה!` : `כדי לקבל כתר 👑 צריך ${need} מילים בזהב. מילה הופכת לזהב כשעונים עליה מהר ונכון בכמה ימים שונים.`;
+  $('#lw-body').innerHTML = `<div class="lw-hero"><div class="lw-ani">${spBuddy(s)}</div><h2>${s.t}</h2><p>${intro}</p>
+      ${st.prac ? `<div class="meter sp-meter"><div style="width:${100 * Math.min(gold, need) / need}%"></div></div>` : ''}</div>
+    <div class="lw-acts">
+      ${act('lesson', '🎬', 'שיעור', 'הכלל והטריק', true, st.lesson)}
+      ${act('prac', '✏️', 'תרגול', 'משלימים את האות', st.lesson || st.prac, st.prac)}
+      ${act('hunt', '🔎', 'צייד שגיאות', 'איזו מילה כתובה לא נכון?', st.lesson || st.prac, st.hunt)}
+      ${act('boss', '👾', 'קרב בוס', 'רק תשובה מהירה פוגעת', st.prac, st.boss)}
+    </div>`;
+  show('scr-lw');
+}
+
+/* ---- lesson: the rule in 3 bubbles, examples from the word bank, then two questions ---- */
+function spLesson(s) {
+  const pool = shuffle(spPool(s).slice()), byAlt = {};
+  pool.forEach(it => { const a = spTrap(it).alts[0]; (byAlt[a] = byAlt[a] || []).push(it); });
+  const groups = Object.values(byAlt), ex = [0, 1].flatMap(k => groups.map(l => l[k % l.length])).slice(0, 4), r = s.rules(), qs = shuffle(pool.slice()).slice(0, 2);
+  const cards = l => `<div class="lw-words">${l.map((it, i) => `<button class="lw-word sp-ex" style="animation-delay:${i * .3}s" data-lw="sp_sayw" data-arg="${esc(it.w.word)}"><span class="em">${it.w.emo || '📝'}</span><span>${spHoleHTML(it, spTrap(it).alts[0])}</span></button>`).join('')}</div>`;
+  return [
+    { text: `שלום ${N()}! זו התחנה ${s.t}. ${r[0]}` },
+    { text: r[1], vis: cards(ex.slice(0, 2)) },
+    { text: r[2], vis: cards(ex.slice(2)) },
+    ...qs.map(it => ({ text: `${g('נסי', 'נסה')}: איך כותבים את המילה ${it.w.word}?`, ask: it }))
+  ];
+}
+function spOpenLesson() {
+  lwStop(); const s = SP[LJ.i]; LJ.view = 'lesson'; LJ.steps = spLesson(s); LJ.step = 0; LQ = { lesson: true }; spRenderStep();
+}
+function spRenderStep() {
+  const s = SP[LJ.i], st = LJ.steps[LJ.step], last = LJ.step === LJ.steps.length - 1;
+  lwHead(`🎬 ${s.t}`, `${LJ.step + 1}/${LJ.steps.length}`); lwMsg('');
+  let ctl = '', vis = st.vis || '';
+  if (st.ask) { LJ.ask = st.ask; vis = spCard(st.ask, false); ctl = spOptsHTML(st.ask, 'sp_lans'); }
+  else ctl = `<div class="row" style="margin-top:0"><button class="btn ghost small" data-lw="lsay">🔊 שוב</button><button class="btn lw-tbtn" style="flex:1" data-lw="sp_lnext">${last ? 'סיימתי! ✓' : 'הבא ←'}</button></div>`;
+  $('#lw-body').innerHTML = `<div class="lw-lesson"><div class="lw-top"><div class="lw-ani">${spBuddy(s)}</div><div class="lw-bubble">${st.text}</div></div>
+    ${vis ? `<div class="lw-vis">${vis}</div>` : ''}${ctl}<div class="lw-steps">${LJ.steps.map((_, i) => `<i class="${i <= LJ.step ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  say(st.ask ? st.ask.w.word : st.text);
+}
+function spNextStep() { if (LJ.step < LJ.steps.length - 1) { LJ.step++; spRenderStep(); } else spFinishLesson(); }
+function spLessonAnswer(btn, v) {
+  if (!LQ || LQ.locked) return; const it = LJ.ask, tr = spTrap(it);
+  if (v === tr.alts[0]) {
+    LQ.locked = true; btn.classList.add('ok'); sfx('ok'); const m = pick(okMsgs()); lwMsg(m, 'ok'); say(m); starBurst(btn); spFill(it);
+    lwLater(() => { LQ.locked = false; spNextStep(); }, 1300);
+  } else { btn.classList.add('bad'); btn.disabled = true; sfx('bad'); lwMsg(`${g('נסי', 'נסה')} שוב. ${SP[LJ.i].tip}`, 'bad'); }
+}
+function spFinishLesson() {
+  const s = SP[LJ.i]; spStage(s).lesson = true; save(); sfx('win'); confetti();
+  LQ = null; LJ.view = 'result'; LJ.again = spOpenLesson; lwHead('', ''); lwMsg('');
+  $('#lw-body').innerHTML = `<div class="result-card"><div class="lw-ani result-buddy">${spBuddy(s)}</div><h2>${g('למדת', 'למדת')} את הטריק!</h2>
+    <p class="rline">${s.tip}</p>
+    <div class="row"><button class="btn lw-tbtn" style="flex:1" data-lw="sp_prac">✏️ לתרגול</button><button class="btn ghost" style="flex:1" data-lw="again">🎬 לראות שוב</button></div></div>`;
+  say(`${g('למדת', 'למדת')} את הטריק!`);
+}
+
+/* ---- question card (practice, boss, daily) ---- */
+const spCard = (it, timed, lim) => `<div class="lw-q sp-q"><button class="icon-btn lw-sayq" data-lw="sp_sayq" aria-label="הקראה">🔊</button><div class="em">${it.w.emo || '📝'}</div>
+  <div class="wd">${spWhole(it) ? '<span class="sp-ask">איך כותבים?</span>' : spHoleHTML(it)}</div>
+  ${it.w.sent !== '_' ? `<div class="sp-sent">${esc(it.w.sent).replace('_', '<span class="blank"></span>')}</div>` : ''}${timed ? lwBar(lim) : ''}</div>`;
+const spOptsHTML = (it, act) => `<div class="lw-opts${spWhole(it) ? ' sp-wopts' : ''}">${spOpts(it).map(o => `<button class="lw-opt${spWhole(it) ? ' sp-wopt' : ''}" data-lw="${act}" data-arg="${esc(o.v)}">${esc(o.label)}</button>`).join('')}</div>`;
+function spFill(it) {
+  const wd = $('.sp-q .wd'); if (wd) wd.innerHTML = spWhole(it) ? `<span class="sp-right">${esc(it.w.word)}</span>` : spHoleHTML(it, spTrap(it).alts[0]);
+  const b = $('.sp-q .blank'); if (b) { b.textContent = it.w.word; b.classList.add('fill'); }
+}
+
+/* ---- practice (10, no clock, wrong words come back), boss, daily ---- */
+function spStartQ(kind) {
+  lwStop(); const s = kind === 'daily' ? null : SP[LJ.i]; LJ.view = 'play';
+  const q = LQ = { kind, s, idx: 0, ok: 0, fast: 0, first: 0, crown0: s ? spCrown(s) : false };
+  if (kind === 'prac') { q.n = q.n0 = 10; q.queue = spPick(spPool(s), 10); }
+  else if (kind === 'daily') {
+    const pool = spDone().flatMap(spPool); q.n = q.n0 = 12; q.queue = spPick(pool, 12);
+  } else { q.hp = q.max = 8; q.hearts = 3; q.pool = spPool(s); }
+  lwColor(s || { c: '#ff9f43', cd: '#de7a12', soft: '#ffeedc' });
+  spNextQ();
+}
+const spLimit = it => (spWhole(it) ? 6000 : 4500) + Math.max(0, it.w.word.length - 4) * 300;
+function spNextQ() {
+  const q = LQ; lwMsg('');
+  if (q.kind === 'boss' ? (q.hp <= 0 || q.hearts <= 0) : q.idx >= q.n) return spEnd();
+  const it = q.kind === 'boss' ? spPick(q.pool, 1)[0] : q.queue[q.idx];
+  q.idx++; q.cur = it; q.locked = false; q.t0 = Date.now(); q.tries = 0;
+  const timed = q.kind !== 'prac', lim = q.limit = spLimit(it);
+  const titles = { prac: '✏️ תרגול', boss: '👾 קרב בוס', daily: '🔥 האתגר היומי' };
+  lwHead(titles[q.kind], q.kind === 'boss' ? '❤️'.repeat(q.hearts) + '🤍'.repeat(3 - q.hearts) : `${q.idx}/${q.n}`);
+  const top = q.kind === 'boss'
+    ? `<div class="lw-boss"><div class="lw-mon" id="lw-mon">${lwMonster(q.s.cd)}</div><div style="flex:1"><b>מפלצון השגיאות</b><div class="meter"><div id="lw-hp" style="width:${100 * q.hp / q.max}%"></div></div></div></div>`
+    : `<div class="progress"><div class="bar" style="width:${100 * (q.idx - 1) / q.n}%"></div></div>`;
+  $('#lw-body').innerHTML = `${top}${spCard(it, timed, lim)}${spOptsHTML(it, 'sp_qans')}`;
+  sayWord(it.w, true);
+}
+function spAnswer(btn, v) {
+  const q = LQ; if (!q || q.locked || !q.cur) return;
+  const it = q.cur, tr = spTrap(it), ok = v === tr.alts[0], st = spStation(it);
+  if (q.kind === 'prac' && !ok && q.tries === 0) {
+    // practice: one more try with the station's tip
+    q.tries++; btn.classList.add('bad'); btn.disabled = true; sfx('bad'); spGrade(it.k, false, false);
+    lwMsg(`${pick(badMsgs())} ${st.tip}`, 'hint'); return;
+  }
+  q.locked = true;
+  const fast = ok && q.tries === 0 && Date.now() - q.t0 <= q.limit, counts = q.kind === 'boss' || q.idx <= q.n0;
+  const bar = $('.lw-tbar div'); if (bar) bar.style.animationPlayState = 'paused';
+  if (q.tries === 0) spGrade(it.k, ok, q.kind !== 'prac' && fast);
+  document.querySelectorAll('.lw-opt').forEach(b => { b.disabled = true; if (b.dataset.arg === tr.alts[0]) b.classList.add('ok'); });
+  spFill(it);
+  if (ok) {
+    sfx('ok'); starBurst(btn); if (counts) { q.ok++; if (q.tries === 0) q.first++; if (fast) q.fast++; }
+    if (q.kind === 'boss') {
+      if (fast) { q.hp--; const m = $('#lw-mon'); m.classList.remove('hit'); void m.offsetWidth; m.classList.add(q.hp <= 0 ? 'dead' : 'hit'); $('#lw-hp').style.width = (100 * q.hp / q.max) + '%'; lwMsg(pick(['💥 פגיעה!', '⚡ בזק!', '💥 בום!']), 'ok'); }
+      else lwMsg('נכון! אבל רק תשובה מהירה פוגעת 💨', 'hint');
+    } else lwMsg(pick(okMsgs()), 'ok');
+    return lwLater(spNextQ, 1100);
+  }
+  btn.classList.add('bad'); sfx('bad');
+  lwMsg(`כותבים <b>${esc(it.w.word)}</b>. ${st.tip}`, 'bad'); say(`כותבים ${it.w.word}`);
+  if (q.kind === 'boss') { q.hearts--; const m = $('#lw-mon'); m.classList.remove('atk'); void m.offsetWidth; m.classList.add('atk'); lwHead('👾 קרב בוס', '❤️'.repeat(q.hearts) + '🤍'.repeat(3 - q.hearts)); }
+  if (q.kind !== 'boss' && q.n < q.n0 + 4) { q.queue.push(it); q.n++; }
+  lwLater(spNextQ, 2600);
+}
+
+/* ---- error hunt: 4 words, one is spelled wrong, tap it ---- */
+function spStartHunt() {
+  lwStop(); const s = SP[LJ.i]; LJ.view = 'play'; lwColor(s);
+  LQ = { kind: 'hunt', s, board: 0, boards: 8, wrong: 0, crown0: spCrown(s) };
+  spNewBoard();
+}
+function spNewBoard() {
+  const q = LQ, seen = new Set(), pool = spPool(q.s).filter(it => !seen.has(it.w.word) && seen.add(it.w.word));
+  const items = spPick(pool, Math.min(4, pool.length));
+  q.bad = rnd(0, items.length - 1); q.items = items; q.board++; q.locked = false; q.bw = 0; q.t0 = Date.now();
+  const it = items[q.bad], tr = spTrap(it); q.wrongSpell = buildWith(it.w, { [tr.i]: pick(tr.alts.slice(1)) });
+  lwHead('🔎 צייד שגיאות', `${q.board}/${q.boards}`); lwMsg('');
+  $('#lw-body').innerHTML = `<div class="progress"><div class="bar" style="width:${100 * (q.board - 1) / q.boards}%"></div></div>
+    <div class="lw-target sp-tg">${g('מצאי', 'מצא')} את המילה שכתובה <b>לא נכון</b></div>
+    <div class="sp-hunt">${items.map((x, i) => `<button class="sp-card" data-lw="sp_hcell" data-arg="${i}"><span class="em">${x.w.emo || '📝'}</span><span class="wd">${esc(i === q.bad ? q.wrongSpell : x.w.word)}</span></button>`).join('')}</div>`;
+  if (q.board === 1) say(`${g('מצאי', 'מצא')} את המילה שכתובה לא נכון`);
+}
+function spTapHunt(i, el) {
+  const q = LQ; if (!q || q.kind !== 'hunt' || q.locked) return;
+  const it = q.items[i];
+  if (i === q.bad) {
+    q.locked = true; sfx('ok'); starBurst(el); el.classList.add('ok');
+    spGrade(it.k, q.bw === 0, q.bw === 0 && Date.now() - q.t0 <= 9000);
+    el.querySelector('.wd').innerHTML = `<s>${esc(q.wrongSpell)}</s> ${esc(it.w.word)}`;
+    lwMsg(`${pick(okMsgs())} כותבים ${esc(it.w.word)}`, 'ok'); say(`נכון! כותבים ${it.w.word}`);
+    lwLater(() => q.board >= q.boards ? spEnd() : spNewBoard(), 1700);
+  } else {
+    q.wrong++; q.bw++; el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); el.disabled = true; sfx('bad');
+    lwMsg(`${esc(it.w.word)} כתובה נכון. ${g('חפשי', 'חפש')} עוד`, 'bad');
+  }
+}
+
+/* ---- end of any activity ---- */
+function spEnd() {
+  const q = LQ, s = q.s, st = s ? spStage(s) : null, D = spData(), nextS = s ? SP[SP.indexOf(s) + 1] : null;
+  let title = '', line = '', extra = '', pass = true;
+  if (q.kind === 'prac') {
+    pass = q.first >= 7; line = `נכון בפעם הראשונה: <b>${q.first}</b> מתוך <b>${q.n0}</b>`;
+    if (pass) { const first = !st.prac; st.prac = true; title = 'תרגול מצוין!'; if (first && nextS) extra = `<div class="lw-reward">🎉 תחנה חדשה נפתחה: ${nextS.t}</div>`; }
+    else { title = 'עוד סיבוב קטן'; extra = `<div class="lw-reward">כדי להתקדם צריך 7 נכונות בפעם הראשונה. ${s.tip}</div>`; }
+  } else if (q.kind === 'hunt') {
+    pass = q.wrong <= 3; line = `טעויות: <b>${q.wrong}</b>`;
+    if (pass) st.hunt = true; title = pass ? `${g('צדת', 'צדת')} את כל השגיאות!` : 'השגיאות התחבאו טוב';
+    if (!pass) extra = '<div class="lw-reward">כדי לעבור צריך עד 3 טעויות. עוד ניסיון?</div>';
+  } else if (q.kind === 'boss') {
+    pass = q.hp <= 0; line = `פגיעות: <b>${q.max - Math.max(0, q.hp)}</b> מתוך <b>${q.max}</b>`;
+    if (pass) { st.boss = true; title = 'ניצחת את המפלצון!'; } else { title = 'המפלצון ברח הפעם'; extra = '<div class="lw-reward">כל תשובה מהירה פוגעת בו. עוד ניסיון?</div>'; }
+  } else {
+    const dl = D.daily; if (dl.last !== today()) { dl.streak = dl.last === yesterday() ? dl.streak + 1 : 1; dl.last = today(); }
+    title = `🔥 רצף של ${dl.streak} ${dl.streak === 1 ? 'יום' : 'ימים'}!`; line = `נכון: <b>${q.ok}</b>, מתוכן מהירות: <b>${q.fast}</b>`;
+  }
+  if (s && !q.crown0 && spCrown(s)) extra = `<div class="lw-reward gold">👑 ${g('את מכירה', 'אתה מכיר')} את המלכודת ${s.t} בעל פה!</div>` + extra;
+  save(); LW_T.forEach(clearTimeout); LW_T = []; LQ = null;
+  if (pass) { sfx('win'); confetti(); }
+  LJ.view = 'result'; LJ.again = q.kind === 'hunt' ? spStartHunt : () => spStartQ(q.kind);
+  lwHead('', ''); lwMsg('');
+  $('#lw-body').innerHTML = `<div class="result-card"><div class="lw-ani result-buddy">${spBuddy(s || SP[0])}</div><h2>${title}</h2><p class="rline">${line}</p>${extra}
+    <div class="row"><button class="btn lw-tbtn" style="flex:1" data-lw="again">🔁 עוד פעם</button><button class="btn ghost" style="flex:1" data-lw="back">${s ? 'לתחנה' : 'למלכודות הכתיב'}</button></div></div>`;
+  say(title);
+}
+
+function spBack() {
+  if (LJ.view === 'world') return goHome();
+  if (LJ.view === 'station' || LJ.i === undefined) return openSP();
+  return spOpenStation(LJ.i);
+}
+function spAct(a, arg, el) {
+  switch (a) {
+    case 'sp_track': sfx('tap'); P.lwTrack = arg; save(); return arg === 'sp' ? openSP() : openLW();
+    case 'sp_station': sfx('tap'); return spOpenStation(+arg);
+    case 'sp_daily': return spStartQ('daily');
+    case 'sp_lesson': sfx('tap'); return spOpenLesson();
+    case 'sp_prac': return spStartQ('prac');
+    case 'sp_boss': return spStartQ('boss');
+    case 'sp_hunt': return spStartHunt();
+    case 'sp_lnext': sfx('tap'); return spNextStep();
+    case 'sp_lans': return spLessonAnswer(el, arg);
+    case 'sp_sayw': return say(arg, true);
+    case 'sp_sayq': return LQ && LQ.cur && sayWord(LQ.cur.w, true);
+    case 'sp_qans': return spAnswer(el, arg);
+    case 'sp_hcell': return spTapHunt(+arg, el);
   }
 }
 
