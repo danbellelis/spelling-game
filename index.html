@@ -226,6 +226,9 @@
   .skin.locked .buddy{opacity:.55}
   .skin.locked small{color:#8a6300}
   .skin.no{animation:shake .4s}
+  .htabs{display:flex; gap:8px; justify-content:center; margin:12px 0 14px; flex-wrap:wrap}
+  .htab{border:none; border-radius:999px; padding:10px 18px; font:inherit; font-weight:800; font-size:17px; background:#fff; color:inherit; box-shadow:0 4px 0 var(--line); cursor:pointer}
+  .htab.on{background:linear-gradient(135deg,#ff6fae,#b18cff); color:#fff; box-shadow:0 4px 0 #b04f8a}
   .gift-btn{width:100%; background:linear-gradient(135deg,#ff6fae,#ff9f43); box-shadow:0 6px 0 #d4567f; font-size:21px}
   .gift-btn:disabled{filter:grayscale(.7); opacity:.6}
   .hint{color:var(--muted); font-size:15px; line-height:1.5; margin:8px 0 0; text-align:center}
@@ -537,6 +540,7 @@
       <div class="road-head"><b>🏆 דרך הגביעים</b><span id="roadText"></span></div>
       <div class="meter"><div id="roadMeter"></div></div>
     </div>
+    <div class="htabs" id="heroTabs"></div>
     <button class="btn gift-btn" id="boxBtn"></button>
     <p class="hint" id="boxSub"></p>
     <div class="odds" id="odds"></div>
@@ -764,6 +768,174 @@ const gradeName = n => n === 0 ? 'גן חובה' : `כיתה ${GRADE_L[n]}'`;
     if (A[skin.acc]) p.push(A[skin.acc]);
     return `<svg viewBox="0 0 120 120" aria-hidden="true">${p.join('')}</svg>`;
   }
+  // ---------- עולם הקסם: original unicorns, animals, fairies and princesses (a second collection) ----------
+  const MAGIC = [
+    { id:'popi',    name:'פופי',     r:'rare',   kind:'bunny',    fur:'#ffffff', ln:'#e3d6e8', c:'#ff9ecf', d:'#e0609f', b:'#fff2a8', prop:'carrot' },
+    { id:'mitzi',   name:'מיצי',     r:'rare',   kind:'cat',      fur:'#ffb36b', ln:'#e08a3c', c:'#b18cff', d:'#7f58d8', b:'#ffffff', prop:'yarn' },
+    { id:'pandi',   name:'פנדי',     r:'rare',   kind:'panda',    fur:'#ffffff', ln:'#d8d8e4', c:'#7bd389', d:'#3f9f56', b:'#ffd23f', prop:'bamboo' },
+    { id:'loli',    name:'לולי',     r:'rare',   kind:'fox',      fur:'#ff8a3d', ln:'#d9631c', c:'#6ec6ff', d:'#3a8fd0', b:'#ffffff', prop:'flower' },
+    { id:'keshtit', name:'קשתית',    r:'super',  kind:'unicorn',  fur:'#ffffff', ln:'#e6d5f2', mane:['#ff8fc8','#ffd166','#8fd8ff','#c49bff'], c:'#ffb3d9', d:'#e0609f', b:'#ffffff', prop:'heart' },
+    { id:'nitzanit',name:'ניצנית',   r:'super',  kind:'fairy',    tone:'#ffd9b8', hair:'#7a4a2a', wing:'#bff3e0', c:'#6fdcb0', d:'#2fa57a', b:'#ffffff', prop:'starwand' },
+    { id:'shoshana',name:'שושנה',    r:'super',  kind:'princess', tone:'#f1b98c', hair:'#5b3420', c:'#ff7eb6', d:'#d94b8a', b:'#ffd23f', prop:'rose' },
+    { id:'pnina',   name:'פנינה',    r:'epic',   kind:'mermaid',  tone:'#ffe3cf', hair:'#3fc5c5', tail:'#c86bfa', taild:'#8e3fd0', c:'#ff9ecf', d:'#e0609f', b:'#fff2a8', prop:'shell' },
+    { id:'anani',   name:'ענני',     r:'epic',   kind:'unicorn',  fur:'#eef3ff', ln:'#c9d6f5', mane:['#a7c7ff','#ffffff','#c9b3ff','#8fb8ff'], wings:'#ffffff', c:'#a7c7ff', d:'#5d86d6', b:'#ffffff', prop:'cloud' },
+    { id:'zohara',  name:'זוהרה',    r:'mythic', kind:'princess', tone:'#a8693f', hair:'#2a2250', c:'#7a4dd8', d:'#4f2aa3', b:'#ffd23f', prop:'starwand', stars:true },
+    { id:'parparit',name:'פרפרית',   r:'mythic', kind:'fairy',    tone:'#f1b98c', hair:'#ff8a3d', wing:'butterfly', antenna:true, c:'#ffd23f', d:'#e0a400', b:'#ff6fae', prop:'butterfly' },
+    { id:'malka',   name:'מלכת הקשת', r:'legend', kind:'unicorn', fur:'#ffffff', ln:'#f0d9a8', mane:['#ff5a5f','#ff9f43','#ffd23f','#2ecc71','#3fa7ff','#9b51e0'], wings:'#ffe9a8', crown:true, c:'#ffe9a8', d:'#d9a400', b:'#ff6fae', prop:'rainbow' }
+  ];
+  MAGIC.forEach(m => { m.set = 'magic'; CHARS.push(m); });
+  const MAGIC_STARTER = 'popi';
+
+  function magicSVG(ch, skinId = 'base', sil = false) {
+    const skin = SKINS.find(s => s.id === skinId) || SKINS[0];
+    const pal = skin.pal || ch;
+    const S0 = '#d8cfc0', S1 = '#c9bfae';
+    const col = x => sil ? S0 : x, ln = x => sil ? S1 : x;
+    const c = col(pal.c), d = ln(pal.d), b = col(pal.b);
+    const k = ch.kind, animal = k !== 'fairy' && k !== 'princess' && k !== 'mermaid';
+    const skinC = col(animal ? ch.fur : ch.tone), edge = ln(animal ? ch.ln : '#e0a98a');
+    const hair = col(ch.hair || INK);
+    const p = [];
+    if (skin.acc === 'glow' && !sil) p.push(`<circle cx="60" cy="64" r="56" fill="#39ff9f" opacity=".16"/><circle cx="60" cy="64" r="44" fill="#39ff9f" opacity=".14"/>`);
+    if (ch.id === 'malka' && !sil) p.push(`<circle cx="60" cy="62" r="57" fill="#ffd23f" opacity=".14"/>`);
+
+    // wings (behind everything)
+    if (ch.wing === 'butterfly') p.push(
+      `<path d="M58 84 Q30 52 16 66 Q8 86 34 90 Q14 104 30 112 Q46 112 58 92Z" fill="${col('#ff6fae')}" stroke="${ln('#d94b8a')}" stroke-width="2"/>`,
+      `<path d="M62 84 Q90 52 104 66 Q112 86 86 90 Q106 104 90 112 Q74 112 62 92Z" fill="${col('#3fa7ff')}" stroke="${ln('#1f6fc2')}" stroke-width="2"/>`,
+      sil ? '' : `<circle cx="30" cy="72" r="5" fill="#ffd23f"/><circle cx="90" cy="72" r="5" fill="#ffd23f"/><circle cx="34" cy="102" r="3.5" fill="#fff"/><circle cx="86" cy="102" r="3.5" fill="#fff"/>`);
+    else if (ch.wing || ch.wings) {
+      const w = col(ch.wing || ch.wings);
+      p.push(`<path d="M50 84 Q22 56 12 70 Q8 84 26 88 Q12 96 22 104 Q38 106 52 94Z" fill="${w}" stroke="${ln('#bcd2e8')}" stroke-width="2" opacity="${ch.wing ? .85 : 1}"/>`,
+             `<path d="M70 84 Q98 56 108 70 Q112 84 94 88 Q108 96 98 104 Q82 106 68 94Z" fill="${w}" stroke="${ln('#bcd2e8')}" stroke-width="2" opacity="${ch.wing ? .85 : 1}"/>`);
+    }
+    // long hair behind the body (humans)
+    if (!animal) p.push(`<path d="M29 52 Q29 19 60 19 Q91 19 91 52 L95 96 Q84 101 77 92 L78 50 L42 50 L43 92 Q36 101 25 96Z" fill="${hair}"/>`);
+    // unicorn mane behind the head
+    if (k === 'unicorn') {
+      const m = ch.mane.map(col);
+      [[34,30,11],[28,44,11],[27,58,11],[30,72,10],[34,84,9]].forEach(([x, y, r], i) => p.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${m[i % m.length]}"/>`));
+    }
+
+    // legs / tail, arms, hands, dress
+    if (k === 'mermaid') {
+      p.push(`<path d="M40 92 Q38 108 54 110 Q62 111 66 104 Q72 112 86 116 Q96 106 84 100 Q90 96 84 90 Q78 96 72 98 Q84 88 80 80 L40 80Z" fill="${col(ch.tail)}" stroke="${ln(ch.taild)}" stroke-width="2.5" stroke-linejoin="round"/>`,
+             sil ? '' : `<path d="M46 90 q4 3 8 0 M56 96 q4 3 8 0 M48 100 q4 3 8 0" stroke="${ch.taild}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+    } else {
+      p.push(`<ellipse cx="50" cy="114" rx="8.5" ry="4.5" fill="${animal ? edge : col('#ff6fae')}"/><ellipse cx="70" cy="114" rx="8.5" ry="4.5" fill="${animal ? edge : col('#ff6fae')}"/>`);
+    }
+    p.push(`<rect x="24" y="79" width="12" height="24" rx="6" fill="${animal ? skinC : c}" stroke="${animal ? edge : d}" stroke-width="2.5" transform="rotate(14 29 81)"/>`,
+           `<rect x="84" y="79" width="12" height="24" rx="6" fill="${animal ? skinC : c}" stroke="${animal ? edge : d}" stroke-width="2.5" transform="rotate(-14 91 81)"/>`,
+           `<circle cx="25" cy="103" r="6.5" fill="${skinC}" stroke="${animal ? edge : 'none'}" stroke-width="2"/><circle cx="95" cy="103" r="6.5" fill="${skinC}" stroke="${animal ? edge : 'none'}" stroke-width="2"/>`);
+    if (k === 'mermaid') p.push(`<path d="M42 76 L78 76 Q84 77 84 84 L82 90 L38 90 L36 84 Q36 77 42 76Z" fill="${c}" stroke="${d}" stroke-width="2.5"/>`);
+    else p.push(`<path d="M43 76 L77 76 Q83 77 84 84 L95 108 Q96 112 91 112 L29 112 Q24 112 25 108 L36 84 Q37 77 43 76Z" fill="${c}" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/>`,
+                 `<path d="M37 88 L83 88" stroke="${b}" stroke-width="5" stroke-linecap="round"/>`,
+                 sil ? '' : `<path d="M30 106 Q38 101 46 106 Q54 101 62 106 Q70 101 78 106 Q86 101 92 106" fill="none" stroke="${d}" stroke-width="2" opacity=".55"/>`);
+    if (ch.stars && !sil && !skin.pal) p.push(`<g fill="#ffd23f"><circle cx="46" cy="98" r="2"/><circle cx="62" cy="103" r="2.2"/><circle cx="76" cy="96" r="1.8"/><circle cx="54" cy="81" r="1.6"/></g>`);
+    if (!sil && k !== 'mermaid') p.push(`<circle cx="60" cy="88" r="4.5" fill="${b}" stroke="${d}" stroke-width="1.6"/>`);
+
+    // ears behind the head
+    if (k === 'bunny') p.push(`<ellipse cx="46" cy="16" rx="8.5" ry="20" fill="${skinC}" stroke="${edge}" stroke-width="2.5" transform="rotate(-10 46 16)"/><ellipse cx="74" cy="16" rx="8.5" ry="20" fill="${skinC}" stroke="${edge}" stroke-width="2.5" transform="rotate(10 74 16)"/>`,
+                          sil ? '' : `<ellipse cx="46" cy="17" rx="4" ry="14" fill="#ffb3d1" transform="rotate(-10 46 17)"/><ellipse cx="74" cy="17" rx="4" ry="14" fill="#ffb3d1" transform="rotate(10 74 17)"/>`);
+    if (k === 'cat' || k === 'fox') {
+      p.push(`<path d="M35 40 L37 10 L58 27Z" fill="${skinC}" stroke="${edge}" stroke-width="2.5" stroke-linejoin="round"/><path d="M85 40 L83 10 L62 27Z" fill="${skinC}" stroke="${edge}" stroke-width="2.5" stroke-linejoin="round"/>`);
+      if (!sil) p.push(k === 'fox'
+        ? `<path d="M37 10 L42 22 L46 17Z M83 10 L78 22 L74 17Z" fill="#2a2250"/><path d="M40 33 L41 17 L52 27Z M80 33 L79 17 L68 27Z" fill="#fff3e6"/>`
+        : `<path d="M40 33 L41 17 L52 27Z M80 33 L79 17 L68 27Z" fill="#ffb3d1"/>`);
+    }
+    if (k === 'panda') p.push(`<circle cx="38" cy="28" r="10" fill="${col('#2a2250')}"/><circle cx="82" cy="28" r="10" fill="${col('#2a2250')}"/>`);
+    if (k === 'unicorn') p.push(`<path d="M40 34 L42 16 L53 28Z M80 34 L78 16 L67 28Z" fill="${skinC}" stroke="${edge}" stroke-width="2.5" stroke-linejoin="round"/>`);
+
+    // head
+    p.push(`<circle cx="60" cy="50" r="27" fill="${skinC}" stroke="${animal ? edge : 'none'}" stroke-width="2.5"/>`);
+    if (sil) {
+      if (k === 'unicorn') p.push(`<path d="M54 26 L60 0 L66 26Z" fill="${S0}"/>`);
+      p.push(`<text x="60" y="62" text-anchor="middle" font-size="34" font-weight="800" fill="#b3a893" font-family="Arial">?</text>`);
+      return `<svg viewBox="0 0 120 120" aria-hidden="true">${p.join('')}</svg>`;
+    }
+
+    // face
+    const eyes = (y = 51, pupil = INK) => `<ellipse cx="50" cy="${y}" rx="5.5" ry="6.8" fill="#fff"/><ellipse cx="70" cy="${y}" rx="5.5" ry="6.8" fill="#fff"/><circle cx="51" cy="${y + 1}" r="3.9" fill="${pupil}"/><circle cx="69" cy="${y + 1}" r="3.9" fill="${pupil}"/><circle cx="52.4" cy="${y - 1}" r="1.5" fill="#fff"/><circle cx="70.4" cy="${y - 1}" r="1.5" fill="#fff"/>` +
+      `<path d="M44 ${y - 4} l-4 -3 M45.5 ${y - 6} l-3 -4 M76 ${y - 4} l4 -3 M74.5 ${y - 6} l3 -4" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+    const cheeks = (y = 60) => `<circle cx="40" cy="${y}" r="5" fill="#ff8fb1" opacity=".55"/><circle cx="80" cy="${y}" r="5" fill="#ff8fb1" opacity=".55"/>`;
+    const whiskers = `<path d="M38 60 L26 57 M38 64 L26 66 M82 60 L94 57 M82 64 L94 66" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>`;
+    if (k === 'panda') p.push(`<ellipse cx="49" cy="51" rx="9" ry="11" fill="#2a2250" transform="rotate(20 49 51)"/><ellipse cx="71" cy="51" rx="9" ry="11" fill="#2a2250" transform="rotate(-20 71 51)"/>`,
+      `<circle cx="50" cy="51" r="4.5" fill="#fff"/><circle cx="70" cy="51" r="4.5" fill="#fff"/><circle cx="50.5" cy="52" r="2.6" fill="${INK}"/><circle cx="69.5" cy="52" r="2.6" fill="${INK}"/>`,
+      `<ellipse cx="60" cy="62" rx="4.5" ry="3.2" fill="${INK}"/><path d="M55 67 Q60 71 65 67" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`, cheeks(62));
+    else if (k === 'unicorn') p.push(eyes(48), `<ellipse cx="60" cy="65" rx="15" ry="9.5" fill="#ffd6ea"/><ellipse cx="55" cy="64" rx="1.8" ry="2.4" fill="#d98aa8"/><ellipse cx="65" cy="64" rx="1.8" ry="2.4" fill="#d98aa8"/><path d="M55 70 Q60 73 65 70" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`, cheeks(58));
+    else if (animal) {
+      if (k === 'fox') p.push(`<path d="M33 54 Q45 52 60 62 Q75 52 87 54 Q84 74 60 77 Q36 74 33 54Z" fill="#fff3e6"/>`);
+      if (k === 'cat') p.push(`<ellipse cx="60" cy="64" rx="13" ry="9" fill="#fff3e6"/>`);
+      p.push(eyes(), `<path d="M56.5 60 L63.5 60 L60 64Z" fill="${k === 'fox' ? INK : '#ff7aa8'}" stroke-linejoin="round"/>`,
+             `<path d="M60 64 Q57 69 53 67 M60 64 Q63 69 67 67" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`, cheeks(62));
+      if (k !== 'fox') p.push(whiskers);
+    } else p.push(eyes(), `<path d="M51 62 Q60 71 69 62" fill="#ff8fb1" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`, cheeks());
+
+    // front hair, horn, headwear
+    if (!animal) p.push(`<path d="M33 47 Q33 21 60 21 Q87 21 87 47 Q80 33 70 37 Q64 30 57 36 Q46 30 33 47Z" fill="${hair}"/>`);
+    if (k === 'unicorn') {
+      const m = ch.mane.map(col);
+      p.push(`<circle cx="48" cy="25" r="8" fill="${m[0]}"/><circle cx="58" cy="22" r="7" fill="${m[1]}"/><circle cx="40" cy="31" r="7" fill="${m[2]}"/>`,
+             `<path d="M54 26 L60 -1 L66 26Z" fill="#ffe28a" stroke="#e0a400" stroke-width="2" stroke-linejoin="round"/><path d="M56 19 L64 16 M57 12 L63 9 M58 5 L62 3" stroke="#e0a400" stroke-width="1.8" stroke-linecap="round"/>`);
+    }
+    if (k === 'bunny') p.push(`<path d="M62 22 Q72 12 76 22 Q72 30 62 22Z M62 22 Q52 12 48 22 Q52 30 62 22Z" fill="#ff6fae" stroke="#d94b8a" stroke-width="1.5"/><circle cx="62" cy="22" r="3" fill="#ffd23f"/>`);
+    if (k === 'cat') p.push(`<circle cx="76" cy="28" r="5" fill="#ff6fae"/><circle cx="76" cy="28" r="2" fill="#fff"/>`);
+    if (k === 'fairy') p.push(`<circle cx="44" cy="28" r="4" fill="#ff6fae"/><circle cx="52" cy="23" r="4" fill="#ffd23f"/><circle cx="61" cy="21" r="4" fill="#ff6fae"/><circle cx="70" cy="23" r="4" fill="#ffd23f"/><circle cx="78" cy="28" r="4" fill="#ff6fae"/>`);
+    if (ch.antenna) p.push(`<path d="M52 23 Q46 8 40 6 M68 23 Q74 8 80 6" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><circle cx="40" cy="6" r="3.5" fill="#ff6fae"/><circle cx="80" cy="6" r="3.5" fill="#3fa7ff"/>`);
+    if (k === 'princess') p.push(`<path d="M44 24 L46 12 L52 19 L60 6 L68 19 L74 12 L76 24Z" fill="#ffd23f" stroke="#d9a400" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="18" r="3" fill="${ch.stars ? '#3fa7ff' : '#ff5a5f'}"/><circle cx="48" cy="20" r="1.8" fill="#fff"/><circle cx="72" cy="20" r="1.8" fill="#fff"/>`);
+    if (k === 'mermaid') p.push(`<path d="M70 26 q4 -6 8 0 q-4 5 -8 0Z" fill="#ff9ecf"/><circle cx="78" cy="30" r="3" fill="#fff"/><circle cx="82" cy="36" r="2.4" fill="#fff"/>`);
+    if (ch.crown) p.push(`<path d="M44 26 L44 10 L52 18 L60 4 L68 18 L76 10 L76 26Z" fill="#ffd23f" stroke="#d9a400" stroke-width="2.5" stroke-linejoin="round" transform="translate(-14 -2) rotate(-14 60 18)"/><circle cx="44" cy="17" r="2.6" fill="#ff5a5f" transform="rotate(-14 60 18)"/>`);
+
+    // prop in the right hand
+    const P = {
+      carrot:   `<path d="M-4 -6 L4 -6 L1 16 Q0 18 -1 16Z" fill="#ff8a1f" stroke="#d0601a" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 -6 L-6 -16 M0 -6 L0 -18 M0 -6 L6 -16" stroke="#2ecc71" stroke-width="3" stroke-linecap="round"/>`,
+      yarn:     `<circle r="10" fill="#ff6fae"/><path d="M-8 -5 Q0 2 8 -6 M-9 2 Q0 8 9 1 M-5 -9 Q2 0 -1 10" fill="none" stroke="#d94b8a" stroke-width="1.6"/><path d="M8 6 Q16 12 12 20" fill="none" stroke="#ff6fae" stroke-width="2"/>`,
+      bamboo:   `<rect x="-3" y="-22" width="6" height="38" rx="3" fill="#5cc46a" stroke="#3a9a4a" stroke-width="1.4"/><path d="M-3 -8 H3 M-3 4 H3" stroke="#3a9a4a" stroke-width="2"/><path d="M3 -14 Q12 -20 14 -12 Q8 -10 3 -14Z" fill="#7bd389"/>`,
+      flower:   `<rect x="-1.5" y="-4" width="3" height="20" fill="#2ecc71"/><g transform="translate(0 -10)"><circle cy="-6" r="5" fill="#ff6fae"/><circle cx="6" r="5" fill="#ff6fae"/><circle cy="6" r="5" fill="#ff6fae"/><circle cx="-6" r="5" fill="#ff6fae"/><circle r="4" fill="#ffd23f"/></g>`,
+      heart:    `<path d="M0 12 Q-16 0 -12 -9 Q-7 -16 0 -8 Q7 -16 12 -9 Q16 0 0 12Z" fill="#ff5a8a" stroke="#d63c6a" stroke-width="1.6"/><circle cx="-5" cy="-6" r="2" fill="#fff" opacity=".8"/>`,
+      starwand: `<rect x="-1.8" y="-10" width="3.6" height="26" rx="1.5" fill="#ff6fae"/><path d="M0 -24 l3 6 6.5 1 -4.7 4.6 1.1 6.5 -5.9 -3.1 -5.9 3.1 1.1 -6.5 -4.7 -4.6 6.5 -1z" fill="#ffd23f" stroke="#e0a400" stroke-width="1.2"/><circle cx="10" cy="-24" r="1.6" fill="#fff"/><circle cx="-9" cy="-28" r="1.3" fill="#ffd23f"/>`,
+      rose:     `<rect x="-1.5" y="-4" width="3" height="20" fill="#2ecc71"/><path d="M1 6 Q8 2 9 8 Q4 10 1 6Z" fill="#2ecc71"/><circle cy="-9" r="8" fill="#ff3d63"/><path d="M-4 -10 Q0 -15 4 -10 Q0 -5 -4 -10Z" fill="#d61f45"/>`,
+      shell:    `<path d="M-12 6 Q-12 -14 0 -14 Q12 -14 12 6Z" fill="#ffd6ea" stroke="#e08ab0" stroke-width="1.6"/><path d="M0 -14 V6 M-6 -12 L-4 6 M6 -12 L4 6" stroke="#e08ab0" stroke-width="1.4"/><circle cy="9" r="4" fill="#fff" stroke="#d8d8e4"/>`,
+      cloud:    `<path d="M-14 6 Q-18 -4 -8 -5 Q-6 -15 4 -12 Q12 -14 13 -4 Q20 -2 15 6Z" fill="#ffffff" stroke="#a7c7ff" stroke-width="2"/>`,
+      butterfly:`<path d="M0 0 Q-12 -14 -14 -2 Q-12 8 0 2 Q12 8 14 -2 Q12 -14 0 0Z" fill="#3fa7ff" stroke="#1f6fc2" stroke-width="1.4"/><rect x="-1.3" y="-6" width="2.6" height="12" rx="1.3" fill="${INK}"/>`,
+      rainbow:  `<path d="M-16 8 A16 16 0 0 1 16 8" fill="none" stroke="#ff5a5f" stroke-width="3.5"/><path d="M-12 8 A12 12 0 0 1 12 8" fill="none" stroke="#ffd23f" stroke-width="3.5"/><path d="M-8 8 A8 8 0 0 1 8 8" fill="none" stroke="#3fa7ff" stroke-width="3.5"/>`
+    };
+    p.push(`<g transform="translate(97 96)">${P[ch.prop] || ''}</g>`);
+
+    // skin accessory
+    const crownY = { bunny:24, cat:18, fox:18, unicorn:16, princess:14, fairy:20, mermaid:22, panda:22 }[k] || 22;
+    const A = {
+      shades: `<rect x="38" y="${k === 'unicorn' ? 43 : 45}" width="44" height="13" rx="6.5" fill="#1f2340"/><rect x="43" y="${k === 'unicorn' ? 45 : 47}" width="10" height="3.5" rx="1.7" fill="#fff" opacity=".55"/>`,
+      cap:    `<path d="M33 ${crownY + 16} Q34 ${crownY - 8} 60 ${crownY - 8} Q86 ${crownY - 8} 87 ${crownY + 16}Z" fill="#2e86de" stroke="#1f5fa8" stroke-width="2.5" stroke-linejoin="round"/><path d="M80 ${crownY + 14} Q98 ${crownY + 12} 106 ${crownY + 19} L82 ${crownY + 20}Z" fill="#1f5fa8"/><circle cx="60" cy="${crownY - 8}" r="3.5" fill="#ffc83d"/>`,
+      crown:  `<path d="M40 ${crownY + 6} L40 ${crownY - 16} L50 ${crownY - 5} L60 ${crownY - 22} L70 ${crownY - 5} L80 ${crownY - 16} L80 ${crownY + 6}Z" fill="#ffd23f" stroke="#d9a400" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="${crownY - 3}" r="3.8" fill="#ff5a5f"/><circle cx="48" cy="${crownY + 1}" r="2.8" fill="#3fa7ff"/><circle cx="72" cy="${crownY + 1}" r="2.8" fill="#2ecc71"/>`
+    };
+    if (A[skin.acc] && !(skin.acc === 'cap' && k === 'unicorn') && !(skin.acc === 'crown' && (k === 'princess' || ch.crown))) p.push(A[skin.acc]);
+    return `<svg viewBox="0 0 120 120" aria-hidden="true">${p.join('')}</svg>`;
+  }
+  const heroSVG = charSVG;
+  charSVG = (ch, skinId, sil) => ch && ch.set === 'magic' ? magicSVG(ch, skinId, sil) : heroSVG(ch, skinId, sil);
+
+  // Which collection the heroes screen shows and the box opens: girls start on עולם הקסם, anyone can switch.
+  let HTAB = null;
+  const curTab = () => HTAB || ((P && P.gender) === 'f' ? 'magic' : 'hero');
+  const TABCHARS = () => CHARS.filter(c => (c.set || 'hero') === curTab());
+  function renderHeroTabs() {
+    const box = document.getElementById('heroTabs'); if (!box) return;
+    box.innerHTML = [['hero', '🦸 גיבורים'], ['magic', '🦄 עולם הקסם']]
+      .map(([k, l]) => `<button class="htab${curTab() === k ? ' on' : ''}" data-htab="${k}">${l}</button>`).join('');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-htab]'); if (!b) return;
+    HTAB = b.dataset.htab; sfx('tap'); renderHeroes();
+  });
+  // Every girl gets the first magic friend once; if she never collected anyone else it becomes her buddy.
+  function giveMagic(H, gender) {
+    if (gender !== 'f' || H.magicGift) return false;
+    H.magicGift = true;
+    if (!H.owned[MAGIC_STARTER]) { H.owned[MAGIC_STARTER] = ['base']; H.skin[MAGIC_STARTER] = 'base'; }
+    if (Object.keys(H.owned).length <= 2) H.buddy = MAGIC_STARTER;
+    return true;
+  }
 const charById = id => CHARS.find(c => c.id === id) || CHARS[0];
 const buddyOf = k => { const id = k.chars.buddy; return charSVG(charById(id), k.chars.skin[id] || 'base'); };
 const STARTER = gender => gender === 'm' ? 'barki' : 'mika';
@@ -779,6 +951,7 @@ const DEFK = () => ({
   settings: { perRound: 10, voice: true, sound: true, kb: '' }
 });
 function fixKid(k) {
+  giveMagic(k.chars, k.gender);
   if (!k.chars.buddy || !k.chars.owned[k.chars.buddy]) {
     const s = STARTER(k.gender);
     k.chars.buddy = s; k.chars.owned[s] = k.chars.owned[s] || ['base']; k.chars.skin[s] = k.chars.skin[s] || 'base';
@@ -1436,6 +1609,7 @@ function confetti() {
    Heroes screen: pick a buddy, buy skins, open hero boxes
    ================================================== */
 function renderHeroes() {
+  renderHeroTabs();
   const C = P.chars, ch = charById(C.buddy), worn = C.skin[ch.id] || 'base';
   $('#stageBuddy').innerHTML = charSVG(ch, worn);
   $('#stageName').textContent = ch.name;
@@ -1448,7 +1622,7 @@ function renderHeroes() {
   const inRoad = P.trophies % TROPHY_STEP;
   $('#roadText').textContent = `${P.trophies} 🏆 · עוד ${TROPHY_STEP - inRoad} לתיבה חינם`;
   $('#roadMeter').style.width = (inRoad / TROPHY_STEP * 100) + '%';
-  const locked = CHARS.filter(c => !C.owned[c.id]);
+  const locked = TABCHARS().filter(c => !C.owned[c.id]);
   const box = $('#boxBtn');
   box.textContent = !locked.length ? '🏆 אספת את כל הגיבורים!' : P.freeBoxes ? `🎁 פתיחת תיבה חינם (${P.freeBoxes})` : `🎁 תיבת גיבורים · ${BOX_COST} ⭐`;
   box.disabled = !locked.length || (!P.freeBoxes && P.stars < BOX_COST);
@@ -1457,8 +1631,8 @@ function renderHeroes() {
   const left = Object.keys(RARITY).filter(r => locked.some(c => c.r === r));
   const totalW = left.reduce((s, r) => s + RARITY[r].w, 0);
   $('#odds').innerHTML = left.map(r => `<span style="background:${RARITY[r].color}">${RARITY[r].name} ${Math.round(RARITY[r].w / totalW * 100)}%</span>`).join('');
-  $('#charCount').textContent = `(${CHARS.length - locked.length} מתוך ${CHARS.length})`;
-  $('#charGrid').innerHTML = CHARS.map(c => {
+  $('#charCount').textContent = `(${TABCHARS().length - locked.length} מתוך ${TABCHARS().length})`;
+  $('#charGrid').innerHTML = TABCHARS().map(c => {
     const has = !!C.owned[c.id];
     return `<button class="ch${has ? '' : ' locked'}${c.id === C.buddy ? ' on' : ''}" style="--rc:${RARITY[c.r].color}" ${has ? `data-char="${c.id}"` : ''}><div class="buddy">${charSVG(c, has ? (C.skin[c.id] || 'base') : 'base', !has)}</div><b>${has ? c.name : '???'}</b><span class="rtag">${RARITY[c.r].name}</span></button>`;
   }).join('');
@@ -1485,7 +1659,7 @@ function drawHero(locked) {
   return pick(locked.filter(c => c.r === r));
 }
 function openBox() {
-  const C = P.chars, locked = CHARS.filter(c => !C.owned[c.id]);
+  const C = P.chars, locked = TABCHARS().filter(c => !C.owned[c.id]);
   if (!locked.length) return;
   if (P.freeBoxes > 0) P.freeBoxes--; else if (P.stars >= BOX_COST) P.stars -= BOX_COST; else return;
   const ch = drawHero(locked), Rr = RARITY[ch.r];
