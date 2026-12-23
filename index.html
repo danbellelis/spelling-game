@@ -680,6 +680,7 @@
 <canvas id="fx" hidden></canvas>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="voice/keys.js"></script>
 <script src="words.js"></script>
 <script>
 'use strict';
@@ -1190,23 +1191,88 @@ function sfx(n) { if (P && P.settings.sound) { try { SFX[n](); } catch (e) {} } 
 
 /* Hebrew only: anything that is not Hebrew is removed, and with no Hebrew voice the game stays silent. */
 let heVoice = null, voicesKnown = false;
+// natural / online / enhanced voices first (Google, Hila Natural, Carmit Enhanced), the old robotic ones last
+const heVoiceScore = v => (/natural|neural|online/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 3 : 0) + (/enhanced|premium|siri/i.test(v.name) ? 3 : 0) + (/hila|carmit/i.test(v.name) ? 1 : 0) - (/asaf/i.test(v.name) ? 2 : 0);
+const bestHeVoice = vs => vs.filter(v => /^(he|iw)([-_]|$)/i.test(v.lang)).sort((a, b) => heVoiceScore(b) - heVoiceScore(a))[0] || null;
 function loadVoices() {
   try {
     const vs = speechSynthesis.getVoices();
     voicesKnown = vs.length > 0;
-    heVoice = vs.find(v => /^(he|iw)([-_]|$)/i.test(v.lang)) || null;
+    heVoice = bestHeVoice(vs);
   } catch (e) {}
 }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 const canSpeakHebrew = () => 'speechSynthesis' in window && (heVoice || !voicesKnown);
-const toHebrewSpeech = t => String(t || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ')
+/* A number said before a noun agrees with it: שלושה ספרים, שתי מדבקות, שני תפוחים, יומיים, תפוח אחד. */
+const HE_MASC = new Set('ילדים ספרים עמודים כדורים שקלים קילומטרים קילוגרם מטרים ליטרים קופים חרוזים נוסעים צבעים פרחים מסטיקים תפוחים כוכבים דגים בלונים תותים אפרוחים ימים יום שבועות חודשים'.split(' '));
+const HE_FEM = new Set('מדבקות סוכריות גולות שורות קופסאות חבילות ציפורים נקודות עוגיות מכוניות פעמים חיות שעות דקות'.split(' '));
+const HE_ONE = { 'ימים': 'יום', 'יום': 'יום', 'תפוחים': 'תפוח', 'כוכבים': 'כוכב', 'דגים': 'דג', 'בלונים': 'בלון', 'תותים': 'תות', 'אפרוחים': 'אפרוח', 'פרחים': 'פרח', 'כדורים': 'כדור', 'ספרים': 'ספר', 'ילדים': 'ילד', 'עמודים': 'עמוד', 'שקלים': 'שקל', 'מכוניות': 'מכונית', 'עוגיות': 'עוגייה', 'ציפורים': 'ציפור', 'מדבקות': 'מדבקה', 'סוכריות': 'סוכרייה', 'פעמים': 'פעם', 'חיות': 'חיה' };
+const HE_TWO = { 'ימים': 'יומיים', 'יום': 'יומיים', 'פעמים': 'פעמיים', 'שבועות': 'שבועיים', 'חודשים': 'חודשיים', 'שעות': 'שעתיים' };
+const HE_NOUN_RE = new RegExp('(\\d+) (' + [...HE_MASC, ...HE_FEM].join('|') + ')(?=$|[^\u05D0-\u05EA])', 'g');
+function heCount(n, w) {
+  const m = HE_MASC.has(w), pl = w === 'יום' ? 'ימים' : w;
+  if (n === 1) return (HE_ONE[w] || w) + (m ? ' אחד' : ' אחת');
+  if (n === 2) return HE_TWO[w] || (m ? 'שני ' : 'שתי ') + pl;
+  if (n >= 1000) return null;
+  const one = m ? ['', 'אחד', 'שניים', 'שלושה', 'ארבעה', 'חמישה', 'שישה', 'שבעה', 'שמונה', 'תשעה'] : ['', 'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע'];
+  const teen = m ? ['עשרה', 'אחד עשר', 'שנים עשר', 'שלושה עשר', 'ארבעה עשר', 'חמישה עשר', 'שישה עשר', 'שבעה עשר', 'שמונה עשר', 'תשעה עשר']
+                 : ['עשר', 'אחת עשרה', 'שתים עשרה', 'שלוש עשרה', 'ארבע עשרה', 'חמש עשרה', 'שש עשרה', 'שבע עשרה', 'שמונה עשרה', 'תשע עשרה'];
+  const tens = ['', '', 'עשרים', 'שלושים', 'ארבעים', 'חמישים', 'שישים', 'שבעים', 'שמונים', 'תשעים'];
+  const hund = ['', 'מאה', 'מאתיים', 'שלוש מאות', 'ארבע מאות', 'חמש מאות', 'שש מאות', 'שבע מאות', 'שמונה מאות', 'תשע מאות'];
+  const h = Math.floor(n / 100), r = n % 100, parts = [];
+  if (h) parts.push(hund[h]);
+  let rest = '', both = false;
+  if (r >= 20 && r % 10) { rest = tens[Math.floor(r / 10)] + ' ו' + one[r % 10]; both = true; }
+  else if (r >= 20) rest = tens[r / 10];
+  else if (r >= 10) rest = teen[r - 10];
+  else if (r > 0) rest = one[r];
+  if (rest) parts.push(parts.length && !both ? 'ו' + rest : rest);
+  return parts.join(' ') + ' ' + pl;
+}
+const heCounts = t => t.replace(HE_NOUN_RE, (x, n, w) => heCount(+n, w) || x);
+const toHebrewSpeech = t => heCounts(String(t || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' '))
   .replace(/\d+/g, ' ').replace(/[^֐-׿\s.,?!']/g, ' ').replace(/\s+/g, ' ').trim();
-function say(t, force) {
-  if (!(P.settings.voice || force) || !canSpeakHebrew()) {
-    if (force && !canSpeakHebrew()) toast('אין במכשיר קול בעברית');
-    return;
-  }
-  const text = toHebrewSpeech(t);
+/* Recorded voice: fixed texts were recorded ahead in a natural Hebrew voice (voice/*.mp3, list in voice/keys.js).
+   A sentence plays from the recordings only when every part of it was recorded; otherwise the device voice reads it.
+   The child's name is left out when matching, so "כל הכבוד נועה!" plays the "כל הכבוד" recording. */
+const VKEYS = new Set(String(window.VOICE_KEYS || '').split(' ').filter(Boolean));
+const vKey = t => String(t).replace(/[^\u05B0-\u05C7\u05D0-\u05EA'\s]/g, ' ').replace(/\s+/g, ' ').trim();
+function vHash(t) { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+function voiceParts(t) {
+  let s = String(t || '');
+  const nm = P && P.name ? String(P.name).trim() : '';
+  if (nm) s = s.replace(new RegExp('(^|[^\u05D0-\u05EA])' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^\u05D0-\u05EA])', 'g'), '$1 ');
+  return toHebrewSpeech(s).replace(/([.!?:])\s+/g, '$1\n').split('\n')
+    .map(x => ({ key: vKey(x), text: x.replace(/\s+([,.!?:])/g, '$1').replace(/^[\s,.!?:]+/, '').replace(/,([.!?:])/g, '$1').trim() }))
+    .filter(x => x.key);
+}
+const vEl = typeof Audio === 'function' ? new Audio() : null;
+let vRun = 0, vUrl = '';
+window.__vMiss = [];
+function hush() {
+  vRun++;
+  if (vEl) { vEl.onended = vEl.onerror = null; try { vEl.pause(); } catch (e) {} }
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+// iPad / iPhone: an audio element may play later only if it first played inside a tap
+if (vEl) document.addEventListener('pointerdown', () => { if (window.VOICE_SILENT && !vEl.src) { vEl.src = window.VOICE_SILENT; const p = vEl.play(); if (p && p.catch) p.catch(() => {}); } }, { once: true, capture: true });
+function playParts(ps, whole, force) {
+  const run = ++vRun; let i = 0;
+  const fail = () => { if (run === vRun) { vRun++; deviceSay(whole, force); } };
+  const next = () => {
+    if (run !== vRun || i >= ps.length) return;
+    fetch('voice/' + vHash(ps[i++].key) + '.mp3').then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+      if (run !== vRun) return;
+      if (vUrl) URL.revokeObjectURL(vUrl);
+      vUrl = URL.createObjectURL(b);
+      vEl.onended = next; vEl.onerror = fail; vEl.src = vUrl;
+      const p = vEl.play(); if (p && p.catch) p.catch(fail);
+    }).catch(fail);
+  };
+  next();
+}
+function deviceSay(text, force) {
+  if (!canSpeakHebrew()) { if (force) toast('אין במכשיר קול בעברית'); return; }
   if (!text) return;
   try {
     speechSynthesis.cancel();
@@ -1214,6 +1280,15 @@ function say(t, force) {
     u.lang = 'he-IL'; if (heVoice) u.voice = heVoice; u.rate = 0.85;
     speechSynthesis.speak(u);
   } catch (e) {}
+}
+function say(t, force) {
+  if (!P || !(P.settings.voice || force)) return;
+  const ps = voiceParts(t); if (!ps.length) return;
+  hush();
+  const miss = ps.filter(p => !VKEYS.has(vHash(p.key)));
+  if (vEl && !miss.length) return playParts(ps, toHebrewSpeech(t), force);
+  if (window.__vMiss.length < 400) window.__vMiss.push(...miss.map(p => p.key));
+  deviceSay(toHebrewSpeech(t), force);
 }
 // the word, then the sentence with the word in it (the sentence tells which word, e.g. עט or את)
 const sayWord = (w, force) => say(w.sent === '_' ? w.word : w.word + '. ' + w.sent.replace('_', w.word), force);
@@ -1873,7 +1948,7 @@ function renderParent() {
         <option value="std" ${s.kb === 'std' ? 'selected' : ''}>כמו במקלדת מחשב</option></select></div>
       <div class="set-row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-voice" ${s.voice ? 'checked' : ''}>הקראת המילים בקול</label>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-sound" ${s.sound ? 'checked' : ''}>צלילים</label></div>
-      <div class="set-row">קול עברי במכשיר<span class="muted">${heVoice ? 'נמצא, ההקראה תהיה בעברית' : voicesKnown ? 'לא נמצא. המשחק יעבוד עם המשפט והתמונה בלבד' : 'ייבחר אוטומטית'}</span></div>
+      <div class="set-row">קול ההקראה<span class="muted">${VKEYS.size ? 'המילים, המשפטים וההודעות מוקלטים בקול טבעי. ' : ''}${heVoice ? 'את השאר מקריא הקול העברי של המכשיר' : voicesKnown ? 'אין במכשיר קול עברי, לכן מה שלא הוקלט לא יוקרא' : ''}</span></div>
       <div class="set-row"><span class="muted" style="font-size:14px">מילים במאגר לפי כיתה: ${counts}. ההתקדמות נשמרת במכשיר הזה בלבד.</span></div>
       <div class="row"><button class="btn danger small" id="s-reset">איפוס ההתקדמות של ${esc(P.name)}</button><button class="btn danger small" id="s-delete">מחיקת השחקן ${esc(P.name)}</button></div>
     </div>`;
@@ -1991,7 +2066,7 @@ function lwLesson(x) {
 /* ---- navigation ---- */
 let LJ = { view: 'world' }, LQ = null, LW_T = [];
 function lwLater(fn, ms) { const q = LQ; LW_T.push(setTimeout(() => { if (LQ === q && q) fn(); }, ms)); }
-function lwStop() { LW_T.forEach(clearTimeout); LW_T = []; LQ = null; try { speechSynthesis.cancel(); } catch (e) {} }
+function lwStop() { LW_T.forEach(clearTimeout); LW_T = []; LQ = null; hush(); }
 function lwMsg(html, cls) { const m = $('#lw-msg'); m.className = 'msg' + (cls ? ' ' + cls : ''); m.innerHTML = html || ''; }
 function lwHead(t, chip) { $('#lw-title').textContent = t; const c = $('#lw-chip'); c.hidden = !chip; c.innerHTML = chip || ''; }
 function lwColor(x) {
@@ -2724,7 +2799,7 @@ function goHome() {
   lwStop();
   if (R && R.timer) clearInterval(R.timer);
   R = null;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  hush();
   if (!P) return openSetup();
   renderHome();
 }
@@ -2746,7 +2821,7 @@ document.addEventListener('keydown', e => {
   if (/^[א-ת']$/.test(e.key)) { e.preventDefault(); return typeKey(e.key); }
   if (CODE_HE[e.code]) { e.preventDefault(); return typeKey(CODE_HE[e.code]); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { try { speechSynthesis.cancel(); } catch (e) {} } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); } });
 
 /* ==================================================
    Boot + offline install
