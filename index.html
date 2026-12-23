@@ -78,6 +78,7 @@
              padding:12px 14px; box-shadow:0 4px 0 var(--line); margin-bottom:18px}
   .grade-pill .gp-t{font-weight:800; font-size:16px}
   .grade-pill .gp-t span{color:var(--muted); font-weight:500}
+  .tile.gan-lw{min-height:150px; grid-column:1/-1; margin-top:0} .tile.gan-lw .ti{font-size:54px} .tile.gan-lw b{font-size:26px}
   .gbtns{display:flex; gap:6px; margin-inline-start:auto}
   .gbtn{width:40px; height:40px; border-radius:12px; border:none; background:#f4eee4; font-size:19px; font-weight:800; color:var(--ink)}
   .gbtn.on{background:var(--primary); color:#fff; box-shadow:0 4px 0 var(--primary-d); transform:translateY(-2px)}
@@ -458,7 +459,7 @@
       <h2 id="setup-title">ברוכים הבאים למשחק הכתיב!</h2>
       <p class="rline" style="margin-bottom:12px">מה השם שלך?</p>
       <input id="setup-name" class="name-in" type="text" maxlength="20" autocomplete="off" aria-label="השם שלך">
-      <p class="rline" style="margin:18px 0 10px">באיזו כיתה?</p>
+      <p class="rline" style="margin:18px 0 10px">באיזו כיתה, או גן?</p>
       <div class="pick-row" id="setup-grades"></div>
       <p class="rline" style="margin:18px 0 0">מי משחק?</p>
       <div class="row">
@@ -628,7 +629,8 @@ function wpick(items, weights) {
   for (let i = 0; i < items.length; i++) { r -= weights[i]; if (r <= 0) return items[i]; }
   return items[items.length - 1];
 }
-const GRADE_L = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו'];
+const GRADE_L = ['גן', 'א', 'ב', 'ג', 'ד', 'ה', 'ו'];
+const gradeName = n => n === 0 ? 'גן חובה' : `כיתה ${GRADE_L[n]}'`;
 
 /* ==================================================
    Heroes and skins - the same original characters as the English game
@@ -1068,14 +1070,15 @@ function renderHome() {
   const L = levelOf(P.trophies), lo = trophFor(L), hi = trophFor(L + 1);
   $('#hello-s').textContent = `${pick(greet())} · רמה ${L}: ${levelName(L)}`;
   $('#lvl-bar').style.width = Math.round(100 * (P.trophies - lo) / (hi - lo)) + '%';
-  $('#grade-pill').innerHTML = `<span class="gp-t">📚 מילים של כיתה ${GRADE_L[P.grade]}' <span>· ${(GW[P.grade] || []).length} מילים</span></span>
-    <span class="gbtns">${range(1, 6).map(n => `<button class="gbtn${P.grade === n ? ' on' : ''}" data-grade="${n}" aria-label="כיתה ${GRADE_L[n]}">${GRADE_L[n]}</button>`).join('')}</span>`;
+  $('#grade-pill').innerHTML = `<span class="gp-t">${P.grade === 0 ? '🧸 גן חובה <span>· מתחילים מהאותיות</span>' : `📚 מילים של כיתה ${GRADE_L[P.grade]}' <span>· ${(GW[P.grade] || []).length} מילים</span>`}</span>
+    <span class="gbtns">${range(0, 6).map(n => `<button class="gbtn${P.grade === n ? ' on' : ''}" data-grade="${n}" aria-label="כיתה ${GRADE_L[n]}">${GRADE_L[n]}</button>`).join('')}</span>`;
   const nm = mistakes().length, nl = (P.lists || []).length;
   $('#tiles').innerHTML = Object.entries(MODES).filter(([, m]) => !m.hide).map(([k, m]) => {
     const badge = k === 'mist' && nm ? `<span class="badge">${nm}</span>` : '';
     return `<button class="tile t-${k}" data-mode="${k}">${badge}<span class="ti">${m.e}</span><b>${V(m.t)}</b><small>${V(m.d)}</small></button>`;
   }).join('') + `<button class="tile t-lw" data-act="lworld"><span class="ti">🔤</span><b>עולם האותיות</b><small>אותיות ומלכודות כתיב</small></button>`
     + `<button class="tile t-lists" data-act="lists"><span class="ti">📋</span><b>רשימות למבחן</b><small>${nl ? (nl === 1 ? 'רשימה אחת' : nl + ' רשימות') : g('בוחרים מילים ונבחנים', 'בוחרים מילים ונבחנים')}</small></button>`;
+  if (P.grade === 0) $('#tiles').innerHTML = `<button class="tile wide t-lw gan-lw" data-act="lworld"><span class="ti">🔤</span><b>עולם האותיות</b><small>${g('פוגשת', 'פוגש')} את האותיות, ${g('מוצאת', 'מוצא')} אותן, ${g('כותבת', 'כותב')} עם האצבע ומשחקים</small></button>`;
   const owned = Object.keys(P.chars.owned).length, locked = CHARS.length - owned;
   $('#heroes-buddy').innerHTML = charSVG(charById(CHARS.find(c => !P.chars.owned[c.id]) ? 'kochavit' : P.chars.buddy), 'base', !!CHARS.find(c => !P.chars.owned[c.id]));
   $('#heroes-sub').textContent = `${owned} מתוך ${CHARS.length} גיבורים` + (P.freeBoxes ? ' · 🎁 תיבה חינם מחכה!' : locked ? (P.stars >= BOX_COST ? ' · אפשר לפתוח תיבה!' : ` · עוד ${BOX_COST - P.stars} ⭐ לתיבה`) : '');
@@ -1085,9 +1088,9 @@ function renderHome() {
 }
 
 /* ---- players ---- */
-let setupGrade = 0;
+let setupGrade = -1;
 function openSetup() {
-  setupGrade = 0;
+  setupGrade = -1;
   $('#setup-duo').innerHTML = `<div class="buddy">${charSVG(charById('mika'))}</div><div class="buddy">${charSVG(charById('barki'))}</div>`;
   $('#setup-name').value = '';
   $('#setup-msg').textContent = ''; $('#setup-msg').className = 'msg';
@@ -1097,10 +1100,10 @@ function openSetup() {
   show('scr-setup');
 }
 function paintSetupGrades() {
-  $('#setup-grades').innerHTML = range(1, 6).map(n => `<button class="gbtn${setupGrade === n ? ' on' : ''}" data-sgrade="${n}">${GRADE_L[n]}</button>`).join('');
+  $('#setup-grades').innerHTML = range(0, 6).map(n => `<button class="gbtn${setupGrade === n ? ' on' : ''}" data-sgrade="${n}">${GRADE_L[n]}</button>`).join('');
 }
 function renderPlayers() {
-  $('#players').innerHTML = kids().map(k => `<button class="player${k.id === S.cur ? ' cur' : ''}" data-kid="${k.id}"><span class="buddy">${buddyOf(k)}</span><span><b>${esc(k.name)}</b><small>כיתה ${GRADE_L[k.grade]}' · 🏆 ${k.trophies}</small></span></button>`).join('')
+  $('#players').innerHTML = kids().map(k => `<button class="player${k.id === S.cur ? ' cur' : ''}" data-kid="${k.id}"><span class="buddy">${buddyOf(k)}</span><span><b>${esc(k.name)}</b><small>${gradeName(k.grade)} · 🏆 ${k.trophies}</small></span></button>`).join('')
     + `<button class="player" data-newkid><span class="buddy" style="display:grid;place-items:center;font-size:40px">➕</span><span><b>שחקן חדש</b><small>ילד או ילדה נוספים</small></span></button>`;
   show('scr-players');
 }
@@ -1601,7 +1604,7 @@ function renderParent() {
   const s = P.settings;
   const counts = range(1, 6).map(gr => `${GRADE_L[gr]}: ${(GW[gr] || []).length}`).join(' · ');
   $('#parent-body').innerHTML = `
-    <div class="panel"><h3>סיכום של ${esc(P.name)} (כיתה ${GRADE_L[P.grade]}')</h3><div class="stats4">
+    <div class="panel"><h3>סיכום של ${esc(P.name)} (${gradeName(P.grade)})</h3><div class="stats4">
       <div class="stat"><b>${n}</b><span>מילים שתורגלו</span></div>
       <div class="stat"><b>${n ? Math.round(100 * ok / n) + '%' : '–'}</b><span>דיוק</span></div>
       <div class="stat"><b>${mastered}</b><span>מילים שנכתבו נכון 3 פעמים ברצף</span></div>
@@ -1620,7 +1623,7 @@ function renderParent() {
     <div class="panel"><h3>הגדרות</h3>
       <div class="set-row">שם<input type="text" id="s-name" value="${esc(P.name)}" maxlength="20"></div>
       <div class="set-row">פנייה במשחק<select id="s-gender"><option value="f" ${P.gender !== 'm' ? 'selected' : ''}>בת (לשון נקבה)</option><option value="m" ${P.gender === 'm' ? 'selected' : ''}>בן (לשון זכר)</option></select></div>
-      <div class="set-row">כיתה<select id="s-grade">${range(1, 6).map(v => `<option value="${v}" ${P.grade === v ? 'selected' : ''}>${GRADE_L[v]}'</option>`).join('')}</select></div>
+      <div class="set-row">כיתה<select id="s-grade">${range(0, 6).map(v => `<option value="${v}" ${P.grade === v ? 'selected' : ''}>${v ? GRADE_L[v] + "'" : 'גן חובה'}</option>`).join('')}</select></div>
       <div class="set-row">מילים בסיבוב<select id="s-per">${[5, 8, 10, 15, 20].map(v => `<option value="${v}" ${s.perRound === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="set-row">מקלדת בהכתבה<select id="s-kb">
         <option value="" ${!s.kb ? 'selected' : ''}>אוטומטי לפי הכיתה</option>
@@ -2165,8 +2168,8 @@ function spOpts(it) {
 }
 
 /* ---- world ---- */
-const lwTrack = () => P.lwTrack || (P.grade <= 2 ? 'lw' : 'sp');
-const lwTabs = on => `<div class="lw-tabs"><button class="${on === 'lw' ? 'on' : ''}" data-lw="sp_track" data-arg="lw">🔤 מכירים אותיות</button><button class="${on === 'sp' ? 'on' : ''}" data-lw="sp_track" data-arg="sp">✍️ מלכודות כתיב</button></div>`;
+const lwTrack = () => P.grade === 0 ? 'lw' : P.lwTrack || (P.grade <= 2 ? 'lw' : 'sp');
+const lwTabs = on => P.grade === 0 ? '' : `<div class="lw-tabs"><button class="${on === 'lw' ? 'on' : ''}" data-lw="sp_track" data-arg="lw">🔤 מכירים אותיות</button><button class="${on === 'sp' ? 'on' : ''}" data-lw="sp_track" data-arg="sp">✍️ מלכודות כתיב</button></div>`;
 function openSP() {
   ac(); lwStop(); LJ = { view: 'world', sp: true }; lwColor(null); lwMsg('');
   const D = spData(), dl = D.daily, done = dl.last === today(), streak = done || dl.last === yesterday() ? dl.streak : 0;
@@ -2406,7 +2409,7 @@ document.addEventListener('click', e => {
   if (el.dataset.gender) {
     const nm = $('#setup-name').value.trim(), msg = $('#setup-msg');
     if (!nm) { msg.className = 'msg bad'; msg.textContent = 'כתבו קודם את השם'; $('#setup-name').focus(); return; }
-    if (!setupGrade) { msg.className = 'msg bad'; msg.textContent = 'בחרו כיתה'; return; }
+    if (setupGrade < 0) { msg.className = 'msg bad'; msg.textContent = 'בחרו כיתה'; return; }
     const k = fixKid(Object.assign(DEFK(), { name: nm, gender: el.dataset.gender, grade: setupGrade }));
     S.kids[k.id] = k; S.cur = k.id; P = k; save(); ac(); sfx('win');
     return renderHome();
