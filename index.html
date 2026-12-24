@@ -8,8 +8,8 @@
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="משחק כתיב">
-<title>משחק כתיב</title>
+<meta name="apple-mobile-web-app-title" content="משחק עברית">
+<title>משחק עברית</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -2828,7 +2828,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { hus
    ================================================== */
 if (P) renderHome(); else openSetup();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+    // An installed app is resumed, not reloaded: look for a new version each time it comes back.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {}));
+  // A new version took over: reload, but only on the opening screen, never in the middle of a game.
+  let updHad = !!navigator.serviceWorker.controller, updReady = false;
+  const updSafe = () => !document.getElementById('scr-home').hidden || !document.getElementById('scr-players').hidden;
+  const updTry = () => { if (updReady && !document.hidden && updSafe()) { updReady = false; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (updHad) { updReady = true; updTry(); } updHad = true; });
+  setInterval(updTry, 1500);
 }
 </script>
 </body>

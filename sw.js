@@ -1,6 +1,6 @@
 // Offline support: cache the whole game on first visit, then serve it from the cache.
 // Bump VERSION whenever index.html or words.js changes so devices pick up the new version.
-const VERSION = 'spelling-game-v1.9';
+const VERSION = 'spelling-game-v1.10';
 const VOICE = 'voice-1';   // recordings: bump only when the mp3 files are re-recorded
 const FILES = ['./', './index.html', './words.js', './voice/keys.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
